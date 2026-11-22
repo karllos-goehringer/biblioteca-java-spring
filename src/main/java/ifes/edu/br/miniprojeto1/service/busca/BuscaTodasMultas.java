@@ -22,6 +22,6 @@ public class BuscaTodasMultas implements BuscaMulta {
 
     @Override
     public List<Multa> buscar(MultaFiltro filtro) {
-        return multaRepository.buscarTodos();
+        return multaRepository.findAll();
     }
 }

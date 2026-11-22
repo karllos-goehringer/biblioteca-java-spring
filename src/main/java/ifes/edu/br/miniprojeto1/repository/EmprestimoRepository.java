@@ -1,39 +1,33 @@
 package ifes.edu.br.miniprojeto1.repository;
 
 import ifes.edu.br.miniprojeto1.model.Emprestimo;
+import org.springframework.data.jpa.repository.JpaRepository;
+
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Optional;
 
-public interface EmprestimoRepository {
+// Empréstimo "ativo" = ainda não devolvido (dataDevolucao IS NULL)
+public interface EmprestimoRepository extends JpaRepository<Emprestimo, Long> {
 
-    List<Emprestimo> buscarTodos();
+    List<Emprestimo> findByLivroId(Long livroId);
 
-    Optional<Emprestimo> buscarPorId(Long id);
+    List<Emprestimo> findByLeitorId(Long leitorId);
 
-    Emprestimo salvar(Emprestimo emprestimo);
+    List<Emprestimo> findByDataEmprestimo(LocalDate dataEmprestimo);
 
-    void removerPorId(Long id);
+    long countByLivroIdAndDataDevolucaoIsNull(Long livroId);
 
-    boolean existePorId(Long id);
+    long countByLeitorIdAndDataDevolucaoIsNull(Long leitorId);
 
-    List<Emprestimo> buscarPorLivroId(Long livroId);
+    boolean existsByLivroIdAndDataDevolucaoIsNull(Long livroId);
 
-    List<Emprestimo> buscarPorLeitorId(Long leitorId);
+    boolean existsByLeitorIdAndDataDevolucaoIsNull(Long leitorId);
 
-    List<Emprestimo> buscarPorDataEmprestimo(LocalDate dataEmprestimo);
+    boolean existsByLeitorIdAndDataDevolucaoIsNullAndDataPrevistaDevolucaoBefore(Long leitorId, LocalDate hoje);
 
-    long contarAtivosPorLivroId(Long livroId);
+    List<Emprestimo> findByDataDevolucaoIsNull();
 
-    long contarAtivosPorLeitorId(Long leitorId);
+    List<Emprestimo> findByDataDevolucaoIsNotNull();
 
-    boolean existeAtivoPorLivroId(Long livroId);
-
-    boolean existeAtivoPorLeitorId(Long leitorId);
-
-    boolean existeAtrasadoPorLeitorId(Long leitorId, LocalDate hoje);
-
-    List<Emprestimo> buscarPorAtivo(boolean ativo);
-
-    List<Emprestimo> buscarAtrasados(LocalDate hoje);
+    List<Emprestimo> findByDataDevolucaoIsNullAndDataPrevistaDevolucaoBefore(LocalDate hoje);
 }

@@ -69,13 +69,13 @@ public class EmprestimoService {
     }
 
     public List<Emprestimo> listarAtrasados() {
-        return emprestimoRepository.buscarAtrasados(hoje()).stream()
+        return emprestimoRepository.findByDataDevolucaoIsNullAndDataPrevistaDevolucaoBefore(hoje()).stream()
                 .sorted(Comparator.comparing(Emprestimo::getId))
                 .toList();
     }
 
     public Emprestimo buscarPorId(Long id) {
-        return emprestimoRepository.buscarPorId(id)
+        return emprestimoRepository.findById(id)
                 .orElseThrow(() -> new EmprestimoNaoEncontradoException(id));
     }
 
@@ -88,13 +88,13 @@ public class EmprestimoService {
         regras.forEach(regra -> regra.validar(livro, leitor, politica, hoje)); // RN03, RN04, RN05
 
         LocalDate dataPrevista = hoje.plusDays(politica.prazoEmDias());       // RN06
-        Emprestimo emprestimo = emprestimoMapper.toEntity(livro.getId(), leitor.getId(), hoje, dataPrevista);
-        return emprestimoRepository.salvar(emprestimo);
+        Emprestimo emprestimo = emprestimoMapper.toEntity(livro, leitor, hoje, dataPrevista);
+        return emprestimoRepository.save(emprestimo);
     }
 
     public Emprestimo devolver(Long id) {
         Emprestimo emprestimo = buscarPorId(id);
-        Leitor leitor = leitorService.buscarPorId(emprestimo.getLeitorId());
+        Leitor leitor = leitorService.buscarPorId(emprestimo.getLeitor().getId());
         PoliticaEmprestimo politica = politicas.get(leitor.getTipoPessoa());
         LocalDate hoje = hoje();
 
@@ -105,17 +105,17 @@ public class EmprestimoService {
                 .filter(valor -> valor.signum() > 0)
                 .ifPresent(valor -> registrarMultaAtraso(emprestimo, diasAtraso, valor, hoje));
 
-        return emprestimoRepository.salvar(emprestimo);
+        return emprestimoRepository.save(emprestimo);
     }
 
     private void registrarMultaAtraso(Emprestimo emprestimo, long diasAtraso, BigDecimal valor, LocalDate hoje) {
         MultaAtraso multa = new MultaAtraso();
-        multa.setEmprestimoId(emprestimo.getId());
-        multa.setLeitorId(emprestimo.getLeitorId());
+        multa.getEmprestimo().setId(emprestimo.getId());
+        multa.getLeitor().setId(emprestimo.getLeitor().getId());
         multa.setDataMulta(hoje);
         multa.setDiasAtraso(diasAtraso);
         multa.setValorMulta(valor);
-        emprestimo.adicionarMulta(multaRepository.salvar(multa));
+        emprestimo.adicionarMulta(multaRepository.save(multa));
     }
 
     private LocalDate hoje() {

@@ -22,7 +22,7 @@ public class BuscaLeitorPorTipo implements BuscaLeitor {
 
     @Override
     public List<Leitor> buscar(LeitorFiltro filtro) {
-        return leitorRepository.buscarTodos().stream()
+        return leitorRepository.findAll().stream()
                 .filter(l -> l.getTipoPessoa() == filtro.tipo())
                 .toList();
     }

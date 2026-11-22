@@ -14,7 +14,7 @@ public class LeitorSemEmprestimoAtivoRegra implements RegraRemocaoLeitor {
 
     @Override
     public void validar(Leitor leitor) {
-        if (emprestimoRepository.existeAtivoPorLeitorId(leitor.getId())) {
+        if (emprestimoRepository.existsByLeitorIdAndDataDevolucaoIsNull(leitor.getId())) {
             throw new LeitorComEmprestimoAtivoException(leitor.getId());
         }
     }

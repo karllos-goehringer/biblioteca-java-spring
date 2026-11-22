@@ -22,6 +22,6 @@ public class BuscaLivroPorTitulo implements BuscaLivro {
 
     @Override
     public List<Livro> buscar(LivroFiltro filtro) {
-        return livroRepository.buscarPorTitulo(filtro.titulo());
+        return livroRepository.findByTituloContainingIgnoreCase(filtro.titulo());
     }
 }

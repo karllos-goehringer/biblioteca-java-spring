@@ -37,13 +37,13 @@ public class MultaService {
     }
 
     public Multa buscarPorId(Long id) {
-        return multaRepository.buscarPorId(id)
+        return multaRepository.findById(id)
                 .orElseThrow(() -> new MultaNaoEncontradaException(id));
     }
 
     public Multa pagar(Long id) {
         Multa multa = buscarPorId(id);
         multa.pagar(LocalDate.now(clock));
-        return multaRepository.salvar(multa);
+        return multaRepository.save(multa);
     }
 }

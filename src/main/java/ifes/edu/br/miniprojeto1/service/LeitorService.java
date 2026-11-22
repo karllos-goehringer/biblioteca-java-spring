@@ -47,26 +47,26 @@ public class LeitorService {
     }
 
     public Leitor buscarPorId(Long id) {
-        return leitorRepository.buscarPorId(id)
+        return leitorRepository.findById(id)
                 .orElseThrow(() -> new LeitorNaoEncontradoException(id));
     }
 
     public Leitor criar(LeitorRequest request) {
         regrasCadastro.forEach(regra -> regra.validar(null, request));        // RN02
         Leitor leitor = leitorMapper.toEntity(request);
-        return leitorRepository.salvar(leitor);
+        return leitorRepository.save(leitor);
     }
 
     public Leitor atualizar(Long id, LeitorRequest request) {
         Leitor leitor = buscarPorId(id);                                        // RN10
         regrasCadastro.forEach(regra -> regra.validar(id, request));          // RN02
         leitorMapper.atualizarEntidade(leitor, request);
-        return leitorRepository.salvar(leitor);
+        return leitorRepository.save(leitor);
     }
 
     public void remover(Long id) {
         Leitor leitor = buscarPorId(id);                                        // RN10
         regrasRemocao.forEach(regra -> regra.validar(leitor));                 // RN09
-        leitorRepository.removerPorId(id);
+        leitorRepository.deleteById(id);
     }
 }

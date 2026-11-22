@@ -20,7 +20,7 @@ public class LeitorSemAtrasoRegra implements RegraEmprestimo {
 
     @Override
     public void validar(Livro livro, Leitor leitor, PoliticaEmprestimo politica, LocalDate hoje) {
-        if (emprestimoRepository.existeAtrasadoPorLeitorId(leitor.getId(), hoje)) {
+        if (emprestimoRepository.existsByLeitorIdAndDataDevolucaoIsNullAndDataPrevistaDevolucaoBefore(leitor.getId(), hoje)) {
             throw new LeitorComEmprestimoAtrasadoException(leitor.getId());
         }
     }

@@ -1,30 +1,22 @@
 package ifes.edu.br.miniprojeto1.repository;
 
 import ifes.edu.br.miniprojeto1.model.Livro;
+import org.springframework.data.jpa.repository.JpaRepository;
+
 import java.util.List;
 import java.util.Optional;
 
-public interface LivroRepository {
+public interface LivroRepository extends JpaRepository<Livro, Long> {
 
-    List<Livro> buscarTodos();
+    List<Livro> findByAnoPublicacao(Integer ano);
 
-    Optional<Livro> buscarPorId(Long id);
+    List<Livro> findByTituloContainingIgnoreCase(String titulo);
 
-    Livro salvar(Livro livro);
+    List<Livro> findByAutorContainingIgnoreCase(String autor);
 
-    void removerPorId(Long id);
+    Optional<Livro> findByIsbn(String isbn);
 
-    boolean existePorId(Long id);
+    boolean existsByIsbn(String isbn);
 
-    List<Livro> buscarPorAnoPublicacao(Integer ano);
-
-    List<Livro> buscarPorTitulo(String titulo);
-
-    List<Livro> buscarPorAutor(String autor);
-
-    Optional<Livro> buscarPorIsbn(String isbn);
-
-    boolean existePorIsbn(String isbn);
-
-    boolean existePorIsbnEIdDiferente(String isbn, Long id);
+    boolean existsByIsbnAndIdNot(String isbn, Long id);
 }

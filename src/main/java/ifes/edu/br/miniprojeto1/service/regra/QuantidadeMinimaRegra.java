@@ -19,7 +19,7 @@ public class QuantidadeMinimaRegra implements RegraCadastroLivro {
     @Override
     public void validar(Long id, LivroRequest request) {
         Optional.ofNullable(id).ifPresent(livroId -> {
-            long ativos = emprestimoRepository.contarAtivosPorLivroId(livroId);
+            long ativos = emprestimoRepository.countByLivroIdAndDataDevolucaoIsNull(livroId);
             if (request.quantidadeTotal() < ativos) {
                 throw new QuantidadeMenorQueEmprestimosAtivosException(livroId, ativos);
             }

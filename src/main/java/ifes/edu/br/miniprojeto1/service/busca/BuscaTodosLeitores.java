@@ -22,6 +22,6 @@ public class BuscaTodosLeitores implements BuscaLeitor {
 
     @Override
     public List<Leitor> buscar(LeitorFiltro filtro) {
-        return leitorRepository.buscarTodos();
+        return leitorRepository.findAll();
     }
 }

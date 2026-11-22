@@ -47,31 +47,31 @@ public class LivroService {
     }
 
     public Livro buscarPorId(Long id) {
-        return livroRepository.buscarPorId(id)
+        return livroRepository.findById(id)
                 .orElseThrow(() -> new LivroNaoEncontradoException(id));
     }
 
     public Livro buscarPorIsbn(String isbn) {
-        return livroRepository.buscarPorIsbn(isbn)
+        return livroRepository.findByIsbn(isbn)
                 .orElseThrow(() -> new LivroNaoEncontradoException(isbn));
     }
 
     public Livro criar(LivroRequest request) {
         regrasCadastro.forEach(regra -> regra.validar(null, request));        // RN01
         Livro livro = livroMapper.toEntity(request);
-        return livroRepository.salvar(livro);
+        return livroRepository.save(livro);
     }
 
     public Livro atualizar(Long id, LivroRequest request) {
         Livro livro = buscarPorId(id);                                          // RN10
         regrasCadastro.forEach(regra -> regra.validar(id, request));          // RN01 + quantidade mínima
         livroMapper.atualizarEntidade(livro, request);
-        return livroRepository.salvar(livro);
+        return livroRepository.save(livro);
     }
 
     public void remover(Long id) {
         Livro livro = buscarPorId(id);                                          // RN10
         regrasRemocao.forEach(regra -> regra.validar(livro));                  // RN09
-        livroRepository.removerPorId(id);
+        livroRepository.deleteById(id);
     }
 }

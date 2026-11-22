@@ -25,9 +25,9 @@ public class BuscaMultaPorEmprestimo implements BuscaMulta {
 
     @Override
     public List<Multa> buscar(MultaFiltro filtro) {
-        Long emprestimoId = emprestimoRepository.buscarPorId(filtro.emprestimoId())
+        Long emprestimoId = emprestimoRepository.findById(filtro.emprestimoId())
                 .orElseThrow(() -> new EmprestimoNaoEncontradoException(filtro.emprestimoId()))
                 .getId();
-        return multaRepository.buscarPorEmprestimoId(emprestimoId);
+        return multaRepository.findByEmprestimoId(emprestimoId);
     }
 }

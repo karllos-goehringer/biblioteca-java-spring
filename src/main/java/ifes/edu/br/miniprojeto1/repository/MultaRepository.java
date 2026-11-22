@@ -1,23 +1,13 @@
 package ifes.edu.br.miniprojeto1.repository;
 
 import ifes.edu.br.miniprojeto1.model.Multa;
+import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
-import java.util.Optional;
 
-public interface MultaRepository {
+public interface MultaRepository extends JpaRepository<Multa, Long> {
 
-    List<Multa> buscarTodos();
+    List<Multa> findByEmprestimoId(Long emprestimoId);
 
-    Optional<Multa> buscarPorId(Long id);
-
-    Multa salvar(Multa multa);
-
-    void removerPorId(Long id);
-
-    boolean existePorId(Long id);
-
-    List<Multa> buscarPorEmprestimoId(Long emprestimoId);
-
-    List<Multa> buscarPorLeitorId(Long leitorId);
+    List<Multa> findByLeitorId(Long leitorId);
 }

@@ -24,12 +24,12 @@ public class BuscaLivroPorDisponibilidade implements BuscaLivro {
 
     @Override
     public List<Livro> buscar(LivroFiltro filtro) {
-        return livroRepository.buscarTodos().stream()
+        return livroRepository.findAll().stream()
                 .filter(livro -> temExemplarDisponivel(livro) == filtro.disponivel())
                 .toList();
     }
 
     private boolean temExemplarDisponivel(Livro livro) {
-        return livro.getQuantidadeTotal() - emprestimoRepository.contarAtivosPorLivroId(livro.getId()) > 0;
+        return livro.getQuantidadeTotal() - emprestimoRepository.countByLivroIdAndDataDevolucaoIsNull(livro.getId()) > 0;
     }
 }

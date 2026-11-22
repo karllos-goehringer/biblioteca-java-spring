@@ -20,7 +20,7 @@ public class LimiteEmprestimosRegra implements RegraEmprestimo {
 
     @Override
     public void validar(Livro livro, Leitor leitor, PoliticaEmprestimo politica, LocalDate hoje) {
-        if (emprestimoRepository.contarAtivosPorLeitorId(leitor.getId()) >= politica.limiteEmprestimos()) {
+        if (emprestimoRepository.countByLeitorIdAndDataDevolucaoIsNull(leitor.getId()) >= politica.limiteEmprestimos()) {
             throw new LimiteEmprestimosExcedidoException(leitor.getId(), politica.limiteEmprestimos());
         }
     }

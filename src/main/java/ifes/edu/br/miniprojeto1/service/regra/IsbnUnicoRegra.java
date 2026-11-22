@@ -19,8 +19,8 @@ public class IsbnUnicoRegra implements RegraCadastroLivro {
     @Override
     public void validar(Long id, LivroRequest request) {
         boolean duplicado = Optional.ofNullable(id)
-                .map(livroId -> livroRepository.existePorIsbnEIdDiferente(request.isbn(), livroId))
-                .orElseGet(() -> livroRepository.existePorIsbn(request.isbn()));
+                .map(livroId -> livroRepository.existsByIsbnAndIdNot(request.isbn(), livroId))
+                .orElseGet(() -> livroRepository.existsByIsbn(request.isbn()));
         if (duplicado) {
             throw new IsbnJaCadastradoException(request.isbn());
         }

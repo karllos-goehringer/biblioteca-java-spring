@@ -22,6 +22,6 @@ public class BuscaTodosLivros implements BuscaLivro {
 
     @Override
     public List<Livro> buscar(LivroFiltro filtro) {
-        return livroRepository.buscarTodos();
+        return livroRepository.findAll();
     }
 }

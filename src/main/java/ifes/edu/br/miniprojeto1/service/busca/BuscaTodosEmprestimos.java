@@ -22,6 +22,6 @@ public class BuscaTodosEmprestimos implements BuscaEmprestimo {
 
     @Override
     public List<Emprestimo> buscar(EmprestimoFiltro filtro) {
-        return emprestimoRepository.buscarTodos();
+        return emprestimoRepository.findAll();
     }
 }

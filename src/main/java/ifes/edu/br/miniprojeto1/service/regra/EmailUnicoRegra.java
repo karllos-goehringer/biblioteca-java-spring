@@ -17,8 +17,8 @@ public class EmailUnicoRegra implements RegraCadastroLeitor {
     @Override
     public void validar(Long id, LeitorRequest request) {
         boolean duplicado = Optional.ofNullable(id)
-                .map(leitorId -> leitorRepository.existePorEmailEIdDiferente(request.email(), leitorId))
-                .orElseGet(() -> leitorRepository.existePorEmail(request.email()));
+                .map(leitorId -> leitorRepository.existsByEmailIgnoreCaseAndIdNot(request.email(), leitorId))
+                .orElseGet(() -> leitorRepository.existsByEmailIgnoreCase(request.email()));
         if (duplicado) {
             throw new EmailJaCadastradoException(request.email());
         }

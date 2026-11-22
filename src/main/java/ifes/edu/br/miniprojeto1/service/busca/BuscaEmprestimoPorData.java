@@ -22,6 +22,6 @@ public class BuscaEmprestimoPorData implements BuscaEmprestimo {
 
     @Override
     public List<Emprestimo> buscar(EmprestimoFiltro filtro) {
-        return emprestimoRepository.buscarPorDataEmprestimo(filtro.data());
+        return emprestimoRepository.findByDataEmprestimo(filtro.data());
     }
 }

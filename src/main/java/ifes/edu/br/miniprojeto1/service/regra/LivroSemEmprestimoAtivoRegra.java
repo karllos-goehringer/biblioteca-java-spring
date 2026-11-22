@@ -14,7 +14,7 @@ public class LivroSemEmprestimoAtivoRegra implements RegraRemocaoLivro {
 
     @Override
     public void validar(Livro livro) {
-        if (emprestimoRepository.existeAtivoPorLivroId(livro.getId())) {
+        if (emprestimoRepository.existsByLivroIdAndDataDevolucaoIsNull(livro.getId())) {
             throw new LivroComEmprestimoAtivoException(livro.getId());
         }
     }

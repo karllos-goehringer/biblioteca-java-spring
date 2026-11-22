@@ -22,6 +22,8 @@ public class BuscaEmprestimoPorSituacao implements BuscaEmprestimo {
 
     @Override
     public List<Emprestimo> buscar(EmprestimoFiltro filtro) {
-        return emprestimoRepository.buscarPorAtivo(filtro.ativos());
+        return filtro.ativos()
+                ? emprestimoRepository.findByDataDevolucaoIsNull()
+                : emprestimoRepository.findByDataDevolucaoIsNotNull();
     }
 }

@@ -22,6 +22,6 @@ public class BuscaLivroPorAno implements BuscaLivro {
 
     @Override
     public List<Livro> buscar(LivroFiltro filtro) {
-        return livroRepository.buscarPorAnoPublicacao(filtro.ano());
+        return livroRepository.findByAnoPublicacao(filtro.ano());
     }
 }

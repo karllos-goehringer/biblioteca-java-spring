@@ -25,9 +25,9 @@ public class BuscaMultaPorLeitor implements BuscaMulta {
 
     @Override
     public List<Multa> buscar(MultaFiltro filtro) {
-        Long leitorId = leitorRepository.buscarPorId(filtro.leitorId())
+        Long leitorId = leitorRepository.findById(filtro.leitorId())
                 .orElseThrow(() -> new LeitorNaoEncontradoException(filtro.leitorId()))
                 .getId();
-        return multaRepository.buscarPorLeitorId(leitorId);
+        return multaRepository.findByLeitorId(leitorId);
     }
 }

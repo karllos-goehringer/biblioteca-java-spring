@@ -20,7 +20,7 @@ public class LivroDisponivelRegra implements RegraEmprestimo {
 
     @Override
     public void validar(Livro livro, Leitor leitor, PoliticaEmprestimo politica, LocalDate hoje) {
-        long disponiveis = livro.getQuantidadeTotal() - emprestimoRepository.contarAtivosPorLivroId(livro.getId());
+        long disponiveis = livro.getQuantidadeTotal() - emprestimoRepository.countByLivroIdAndDataDevolucaoIsNull(livro.getId());
         if (disponiveis <= 0) {
             throw new LivroIndisponivelException(livro.getId());
         }
