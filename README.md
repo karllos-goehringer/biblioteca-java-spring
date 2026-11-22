@@ -1,11 +1,10 @@
 --- API biblioteca Spring ---
 
 A API conta com registro de livros, leitores (professores e alunos) e multas (de atraso e degradação do livro)
-Para popular a API ao executar, adicione um .env com a seguinte anotação --> CARGA_INICIAL=true caso queira iniciar a API vazia, inicie passando um false.
-
+Atualmente, a API não conta mais com serviço de criação de dados mock.
 Para testes da API está disponibilizado a collection do postman para rodar os endpoints que estão na pasta ./postman
 
-
+JPA implementado usando o banco H2.
 
 lista de endpoints: 
 
@@ -33,8 +32,3 @@ lista de endpoints:
 
 
 
-Decisões de projeto:
-Comecei o desenvolvimento pelas classes de modelagem, de acordo com a descrição da atividade, a questão de diferenciar as multas "normais" das multas de avaria eu peguei de referência de um diagrama de biblioteca das antigas aulas do Maicon em db1, Com base nas classes de modelagem foi desenvolvido as interfaces de cada classe pro Repository que depois foram aplicadas nos repositorys que estão em memory na pasta repository/memory. Dos repositorys em memoria, parti para os services e controllers das rotas, desenvolvendo em conjuntos as validações de entrada das rotas, os DTO's para saída/entrada de dados (onde ocorre as validações de entrada) e os filtros de pesquisa junto de seus Enum váriaveis, que adequam a pesquisa ao enum mapeado passado. Dentro de exeptions foi desenvolvido os erros específicos esperados. O Mapper inicialmente, eu estava utilizando pra retornar do service pro controller, mas discutindo com colegas sobre isso aderi a sugestão de mudar para retornar as classes de domínio ao controller e ele transformar usando .toResponse para retornar ao usuário. Foi feito também as políticas de empréstimo e as regras, usando o strategy, como o enunciado sugeriu, para remover if/else e ter escalabilidade de políticas. As regras são com base nas regras passadas que estão no md no diretório, de email único, isbn único etc...
-
-Próximos passos: 
-    Implementar JPA, que foi apresentado nos slides de hoje (19/11), planejo usar o mesmo diretório aqui do Git, so mudar pra outra branch.
