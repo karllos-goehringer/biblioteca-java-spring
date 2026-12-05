@@ -3,6 +3,7 @@ package ifes.edu.br.miniprojeto1.service.regra;
 import ifes.edu.br.miniprojeto1.exception.LimiteEmprestimosExcedidoException;
 import ifes.edu.br.miniprojeto1.model.Leitor;
 import ifes.edu.br.miniprojeto1.model.Livro;
+import ifes.edu.br.miniprojeto1.model.StatusEmprestimo;
 import ifes.edu.br.miniprojeto1.repository.EmprestimoRepository;
 import ifes.edu.br.miniprojeto1.service.strategy.PoliticaEmprestimo;
 import lombok.RequiredArgsConstructor;
@@ -20,7 +21,7 @@ public class LimiteEmprestimosRegra implements RegraEmprestimo {
 
     @Override
     public void validar(Livro livro, Leitor leitor, PoliticaEmprestimo politica, LocalDate hoje) {
-        if (emprestimoRepository.countByLeitorIdAndDataDevolucaoIsNull(leitor.getId()) >= politica.limiteEmprestimos()) {
+        if (emprestimoRepository.countByLeitorIdAndStatus(leitor.getId(), StatusEmprestimo.ATIVO) >= politica.limiteEmprestimos()) {
             throw new LimiteEmprestimosExcedidoException(leitor.getId(), politica.limiteEmprestimos());
         }
     }

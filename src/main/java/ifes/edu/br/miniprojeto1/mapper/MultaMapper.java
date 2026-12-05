@@ -11,7 +11,6 @@ import java.util.List;
 public class MultaMapper {
 
     public MultaResponse toResponse(Multa multa) {
-        // Só multas de avaria têm nível de degradação; nas demais o campo vai nulo.
         var nivel = multa instanceof MultaAvaria avaria ? avaria.getNivelDegradacao() : null;
         return new MultaResponse(multa.getId(), multa.getDataMulta(), multa.getDataPagamentoMulta(),
                 multa.getValorMulta(), nivel);

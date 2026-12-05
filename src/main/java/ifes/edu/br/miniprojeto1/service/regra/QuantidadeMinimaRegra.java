@@ -2,6 +2,7 @@ package ifes.edu.br.miniprojeto1.service.regra;
 
 import ifes.edu.br.miniprojeto1.dto.LivroRequest;
 import ifes.edu.br.miniprojeto1.exception.QuantidadeMenorQueEmprestimosAtivosException;
+import ifes.edu.br.miniprojeto1.model.StatusEmprestimo;
 import ifes.edu.br.miniprojeto1.repository.EmprestimoRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.annotation.Order;
@@ -19,7 +20,7 @@ public class QuantidadeMinimaRegra implements RegraCadastroLivro {
     @Override
     public void validar(Long id, LivroRequest request) {
         Optional.ofNullable(id).ifPresent(livroId -> {
-            long ativos = emprestimoRepository.countByLivroIdAndDataDevolucaoIsNull(livroId);
+            long ativos = emprestimoRepository.countByLivroIdAndStatus(livroId, StatusEmprestimo.ATIVO);
             if (request.quantidadeTotal() < ativos) {
                 throw new QuantidadeMenorQueEmprestimosAtivosException(livroId, ativos);
             }

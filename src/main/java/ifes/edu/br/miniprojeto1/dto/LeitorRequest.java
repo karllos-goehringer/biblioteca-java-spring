@@ -1,6 +1,7 @@
 package ifes.edu.br.miniprojeto1.dto;
 
 import ifes.edu.br.miniprojeto1.model.TipoPessoa;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -16,6 +17,10 @@ public record LeitorRequest(
         String email,
 
         @NotNull(message = "tipo é obrigatório (ALUNO ou PROFESSOR)")
-        TipoPessoa tipo
+        TipoPessoa tipo,
+
+        @NotNull(message = "endereco é obrigatório")
+        @Valid
+        EnderecoRequest endereco
 ) {
 }

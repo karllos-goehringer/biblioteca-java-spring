@@ -3,11 +3,13 @@ package ifes.edu.br.miniprojeto1.controller;
 import ifes.edu.br.miniprojeto1.dto.LivroRequest;
 import ifes.edu.br.miniprojeto1.dto.LivroResponse;
 import ifes.edu.br.miniprojeto1.dto.filtro.LivroFiltro;
-import ifes.edu.br.miniprojeto1.mapper.LivroMapper;
-import ifes.edu.br.miniprojeto1.model.Livro;
 import ifes.edu.br.miniprojeto1.service.LivroService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.data.web.PagedModel;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -29,34 +31,35 @@ import java.util.List;
 public class LivroController {
 
     private final LivroService livroService;
-    private final LivroMapper livroMapper;
 
     @GetMapping
-    public List<LivroResponse> listar(@ModelAttribute LivroFiltro filtro) {
-        return livroMapper.toResponseList(livroService.listar(filtro));
+    public PagedModel<LivroResponse> listar(
+            @ModelAttribute LivroFiltro filtro,
+            @PageableDefault(size = 10, sort = "id", direction = Sort.Direction.ASC) Pageable pageable) {
+        return new PagedModel<>(livroService.listar(filtro, pageable));
     }
 
     @GetMapping("/{id}")
     public LivroResponse buscarPorId(@PathVariable Long id) {
-        return livroMapper.toResponse(livroService.buscarPorId(id));
+        return livroService.buscarPorId(id);
     }
 
     @GetMapping("/isbn/{isbn}")
     public LivroResponse buscarPorIsbn(@PathVariable String isbn) {
-        return livroMapper.toResponse(livroService.buscarPorIsbn(isbn));
+        return livroService.buscarPorIsbn(isbn);
     }
 
     @PostMapping
     public ResponseEntity<LivroResponse> criar(@Valid @RequestBody LivroRequest request) {
-        Livro criado = livroService.criar(request);
+        LivroResponse criado = livroService.criar(request);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
-                .path("/{id}").buildAndExpand(criado.getId()).toUri();
-        return ResponseEntity.created(location).body(livroMapper.toResponse(criado));
+                .path("/{id}").buildAndExpand(criado.id()).toUri();
+        return ResponseEntity.created(location).body(criado);
     }
 
     @PutMapping("/{id}")
     public LivroResponse atualizar(@PathVariable Long id, @Valid @RequestBody LivroRequest request) {
-        return livroMapper.toResponse(livroService.atualizar(id, request));
+        return livroService.atualizar(id, request);
     }
 
     @DeleteMapping("/{id}")
