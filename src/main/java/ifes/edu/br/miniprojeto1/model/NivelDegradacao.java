@@ -1,11 +1,16 @@
 package ifes.edu.br.miniprojeto1.model;
 
+import lombok.Getter;
+
+import java.util.Arrays;
+
 public enum NivelDegradacao {
     LEVE(1, "Leve"),
     MODERADA(2, "Moderada"),
     PERDA_TOTAL(3, "Perda Total");
-
+    @Getter
     private final int nivel;
+    @Getter
     private final String descricao;
 
     NivelDegradacao(int nivel, String descricao) {
@@ -13,20 +18,11 @@ public enum NivelDegradacao {
         this.descricao = descricao;
     }
 
-    public int getNivel() {
-        return nivel;
-    }
-
-    public String getDescricao() {
-        return descricao;
-    }
 
     public static NivelDegradacao porNivel(int nivel) {
-        for (NivelDegradacao item : NivelDegradacao.values()) {
-            if (item.getNivel() == nivel) {
-                return item;
-            }
-        }
-        throw new IllegalArgumentException("Nível de degradação inválido: " + nivel);
+        return Arrays.stream(values())
+                .filter(item -> item.getNivel() == nivel)
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Nível de degradação inválido: " + nivel));
     }
 }

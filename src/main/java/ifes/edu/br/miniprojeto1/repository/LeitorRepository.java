@@ -1,23 +1,12 @@
 package ifes.edu.br.miniprojeto1.repository;
 
 import ifes.edu.br.miniprojeto1.model.Leitor;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
-import java.util.List;
-import java.util.Optional;
+public interface LeitorRepository extends JpaRepository<Leitor, Long>, JpaSpecificationExecutor<Leitor> {
 
-public interface LeitorRepository {
+    boolean existsByEmailIgnoreCase(String email);
 
-    List<Leitor> buscarTodos();
-
-    Optional<Leitor> buscarPorId(Long id);
-
-    Leitor salvar(Leitor leitor);
-
-    void removerPorId(Long id);
-
-    boolean existePorId(Long id);
-
-    boolean existePorEmail(String email);
-
-    boolean existePorEmailEIdDiferente(String email, Long id);
+    boolean existsByEmailIgnoreCaseAndIdNot(String email, Long id);
 }

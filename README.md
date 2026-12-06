@@ -1,40 +1,71 @@
---- API biblioteca Spring ---
+# API Biblioteca (Spring Boot)
 
-A API conta com registro de livros, leitores (professores e alunos) e multas (de atraso e degradação do livro)
-Para popular a API ao executar, adicione um .env com a seguinte anotação --> CARGA_INICIAL=true caso queira iniciar a API vazia, inicie passando um false.
+API REST de empréstimos da biblioteca do campus: categorias, autores, livros, leitores (alunos e professores), empréstimos e multas, com persistência em banco H2.
 
-Para testes da API está disponibilizado a collection do postman para rodar os endpoints que estão na pasta ./postman
+## Como executar
 
+Requisito: Java 21.
 
+```
+./mvnw spring-boot:run
+```
 
-lista de endpoints: 
+No Windows: `mvnw.cmd spring-boot:run`. A API sobe em `http://localhost:8080`.
+
+O banco fica em `./data/biblioteca` (fora do Git). As migrations do Flyway, em `src/main/resources/db/migration`, criam o esquema e os dados iniciais. Para recomeçar do zero, pare a aplicação e apague a pasta `data/`.
+
+## Console do H2
+
+Com a aplicação rodando, acesse `http://localhost:8080/h2-console`:
+
+- JDBC URL: `jdbc:h2:file:./data/biblioteca`
+- Usuário: `sa`
+- Senha: em branco
+
+## Endpoints
+
+As listagens são paginadas (`page`, `size` até 20 e `sort`, ex.: `?sort=titulo,asc`). Os filtros são opcionais e podem ser combinados.
 
 | Método | URI | Descrição | Sucesso |
 |---|---|---|---|
-| POST | `/livros` | cadastra um livro | 201 + Location |
-| GET | `/livros` | lista livros; filtros opcionais `?titulo=`, `?autor=`, `?ano=` e `?disponivel=true\|false` | 200 |
+| POST | `/categorias` | cadastra uma categoria | 201 + Location |
+| GET | `/categorias` | lista categorias | 200 |
+| DELETE | `/categorias/{id}` | remove uma categoria | 204 |
+| POST | `/autores` | cadastra um autor | 201 + Location |
+| GET | `/autores` | lista autores; filtro `?nome=` | 200 |
+| GET | `/autores/{id}` | busca um autor | 200 |
+| POST | `/livros` | cadastra um livro (`categoriaId` e `autoresIds`) | 201 + Location |
+| GET | `/livros` | lista livros; filtros `?titulo=`, `?autor=`, `?categoriaId=`, `?ano=` e `?disponivel=true\|false` | 200 |
 | GET | `/livros/{id}` | busca um livro | 200 |
 | GET | `/livros/isbn/{isbn}` | busca um livro pelo ISBN | 200 |
 | PUT | `/livros/{id}` | atualiza um livro | 200 |
 | DELETE | `/livros/{id}` | remove um livro | 204 |
 | POST | `/leitores` | cadastra um leitor | 201 + Location |
-| GET | `/leitores` | lista leitores; filtro opcional `?tipo=ALUNO\|PROFESSOR` | 200 |
+| GET | `/leitores` | lista leitores; filtros `?nome=` e `?tipo=ALUNO\|PROFESSOR` | 200 |
 | GET | `/leitores/{id}` | busca um leitor | 200 |
 | PUT | `/leitores/{id}` | atualiza um leitor | 200 |
 | DELETE | `/leitores/{id}` | remove um leitor | 204 |
 | POST | `/emprestimos` | realiza um empréstimo | 201 + Location |
-| GET | `/emprestimos` | lista empréstimos; filtros opcionais `?leitorId=`, `?livroId=`, `?data=AAAA-MM-DD` e `?ativos=true\|false` | 200 |
+| GET | `/emprestimos` | lista empréstimos; filtros `?leitorId=`, `?livroId=`, `?data=AAAA-MM-DD` e `?status=ATIVO\|DEVOLVIDO` | 200 |
 | GET | `/emprestimos/{id}` | busca um empréstimo | 200 |
 | POST | `/emprestimos/{id}/devolucao` | registra a devolução e calcula a multa | 200 |
 | GET | `/emprestimos/atrasados` | lista os empréstimos ativos com prazo vencido | 200 |
-| GET | `/multas` | lista multas; filtros opcionais `?emprestimoId=` e `?leitorId=` | 200 |
+| GET | `/relatorios/livros-mais-emprestados` | ranking de livros; `?limite=` (padrão 5) | 200 |
+| GET | `/multas` | lista multas; filtros `?emprestimoId=` e `?leitorId=` | 200 |
 | GET | `/multas/{id}` | busca uma multa | 200 |
 | POST | `/multas/{id}/pagamento` | registra o pagamento de uma multa | 200 |
 
+## Decisões de projeto
 
+- **Esquema só pelo Flyway:** `ddl-auto: validate`; o Hibernate apenas confere o mapeamento.
+- **DTOs montados no service:** com `open-in-view: false`, as relações LAZY são lidas dentro da transação.
+- **Transações:** `readOnly` na classe e `@Transactional` nas gravações, com dirty checking nas atualizações.
+- **Concorrência:** `@Version` em `Livro`; na disputa pelo último exemplar, a segunda requisição recebe 409.
+- **Filtros com Specifications:** filtro não informado não entra na consulta. O de autor usa `EXISTS`, para não repetir livros com mais de um autor.
+- **Sem N+1:** `@EntityGraph` nas relações `@ManyToOne` e carga em lote (`default_batch_fetch_size`) nas coleções.
+- **Multa como entidade própria:** em vez de um campo em `Emprestimo`, para registrar o pagamento e separar atraso de avaria (herança SINGLE_TABLE). A resposta do empréstimo traz a lista `multas`.
+- **Regras e políticas por Strategy:** cada regra de negócio é uma classe em `service/regra`; prazos, limites e multas por tipo de leitor ficam em `service/strategy`, com valores do `application.yml`.
 
-Decisões de projeto:
-Comecei o desenvolvimento pelas classes de modelagem, de acordo com a descrição da atividade, a questão de diferenciar as multas "normais" das multas de avaria eu peguei de referência de um diagrama de biblioteca das antigas aulas do Maicon em db1, Com base nas classes de modelagem foi desenvolvido as interfaces de cada classe pro Repository que depois foram aplicadas nos repositorys que estão em memory na pasta repository/memory. Dos repositorys em memoria, parti para os services e controllers das rotas, desenvolvendo em conjuntos as validações de entrada das rotas, os DTO's para saída/entrada de dados (onde ocorre as validações de entrada) e os filtros de pesquisa junto de seus Enum váriaveis, que adequam a pesquisa ao enum mapeado passado. Dentro de exeptions foi desenvolvido os erros específicos esperados. O Mapper inicialmente, eu estava utilizando pra retornar do service pro controller, mas discutindo com colegas sobre isso aderi a sugestão de mudar para retornar as classes de domínio ao controller e ele transformar usando .toResponse para retornar ao usuário. Foi feito também as políticas de empréstimo e as regras, usando o strategy, como o enunciado sugeriu, para remover if/else e ter escalabilidade de políticas. As regras são com base nas regras passadas que estão no md no diretório, de email único, isbn único etc...
+## Postman
 
-Próximos passos: 
-    Implementar JPA, que foi apresentado nos slides de hoje (19/11), planejo usar o mesmo diretório aqui do Git, so mudar pra outra branch.
+Collection em `postman/biblioteca.postman_collection.json`.

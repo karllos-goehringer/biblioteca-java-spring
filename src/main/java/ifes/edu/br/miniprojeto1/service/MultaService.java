@@ -1,49 +1,51 @@
 package ifes.edu.br.miniprojeto1.service;
 
-import ifes.edu.br.miniprojeto1.dto.filtro.CriterioBuscaMulta;
+import ifes.edu.br.miniprojeto1.dto.MultaResponse;
 import ifes.edu.br.miniprojeto1.dto.filtro.MultaFiltro;
 import ifes.edu.br.miniprojeto1.exception.MultaNaoEncontradaException;
+import ifes.edu.br.miniprojeto1.mapper.MultaMapper;
 import ifes.edu.br.miniprojeto1.model.Multa;
 import ifes.edu.br.miniprojeto1.repository.MultaRepository;
-import ifes.edu.br.miniprojeto1.service.busca.BuscaMulta;
+import ifes.edu.br.miniprojeto1.repository.spec.MultaSpecs;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.LocalDate;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 @Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class MultaService {
 
     private final MultaRepository multaRepository;
+    private final MultaMapper multaMapper;
     private final Clock clock;
-    private final Map<CriterioBuscaMulta, BuscaMulta> buscas;
 
-    public MultaService(MultaRepository multaRepository, Clock clock, List<BuscaMulta> buscas) {
-        this.multaRepository = multaRepository;
-        this.clock = clock;
-        this.buscas = buscas.stream()
-                .collect(Collectors.toMap(BuscaMulta::criterio, Function.identity()));
+    public Page<MultaResponse> listar(MultaFiltro filtro, Pageable pageable) {
+        Specification<Multa> specification = Specification.allOf(
+                MultaSpecs.emprestimoIgual(filtro.emprestimoId()),
+                MultaSpecs.leitorIgual(filtro.leitorId()));
+        return multaRepository.findAll(specification, pageable).map(multaMapper::toResponse);
     }
 
-    public List<Multa> listar(MultaFiltro filtro) {
-        return buscas.get(filtro.criterio()).buscar(filtro).stream()
-                .sorted(Comparator.comparing(Multa::getId))
-                .toList();
+    public MultaResponse buscarPorId(Long id) {
+        return multaMapper.toResponse(carregar(id));
     }
 
-    public Multa buscarPorId(Long id) {
-        return multaRepository.buscarPorId(id)
-                .orElseThrow(() -> new MultaNaoEncontradaException(id));
-    }
-
-    public Multa pagar(Long id) {
-        Multa multa = buscarPorId(id);
+    @Transactional
+    public MultaResponse pagar(Long id) {
+        Multa multa = carregar(id);
         multa.pagar(LocalDate.now(clock));
-        return multaRepository.salvar(multa);
+        return multaMapper.toResponse(multa);
+    }
+
+    private Multa carregar(Long id) {
+        return multaRepository.findById(id)
+                .orElseThrow(() -> new MultaNaoEncontradaException(id));
     }
 }

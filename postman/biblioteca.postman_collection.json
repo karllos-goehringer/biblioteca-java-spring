@@ -1,0 +1,2064 @@
+{
+  "info": {
+    "name": "Biblioteca",
+    "description": "Requisições sem scripts: os ids ficam fixos nas variáveis da collection.\n\nOs valores padrão valem para um banco recém-criado (apague a pasta data/ e suba a API) e para a collection rodada em ordem, uma vez. Rodar de novo no mesmo banco gera 409 nos cadastros, porque nomes, e-mails e ISBNs são fixos.\n\nSe o banco já tiver outros dados, ajuste os ids em Variables. Antes de 'Filtrar por data', troque dataEmprestimo pela data de hoje.\n\nO status esperado de cada requisição está na descrição dela.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Categorias",
+      "item": [
+        {
+          "name": "Criar categoria",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/categorias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categorias"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Literatura Regionalista\",\n  \"descricao\": \"Criada pela collection\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Esperado: 201 Created"
+          }
+        },
+        {
+          "name": "Criar categoria sem livros",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/categorias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categorias"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Categoria Vazia\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Esperado: 201 Created"
+          }
+        },
+        {
+          "name": "Listar categorias paginado e ordenado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categorias?page=0&size=2&sort=nome,asc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categorias"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "2"
+                },
+                {
+                  "key": "sort",
+                  "value": "nome,asc"
+                }
+              ]
+            },
+            "description": "Esperado: 200 OK"
+          }
+        },
+        {
+          "name": "Remover categoria",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categorias/{{categoriaVaziaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categorias",
+                "{{categoriaVaziaId}}"
+              ]
+            },
+            "description": "Esperado: 204 No Content"
+          }
+        },
+        {
+          "name": "Criar categoria inválida (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/categorias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categorias"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Esperado: 400 Bad Request"
+          }
+        },
+        {
+          "name": "Remover categoria inexistente (404)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categorias/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categorias",
+                "999999"
+              ]
+            },
+            "description": "Esperado: 404 Not Found"
+          }
+        },
+        {
+          "name": "RN11 - Nome de categoria repetido (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/categorias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categorias"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Literatura Regionalista\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Esperado: 409 Conflict"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Autores",
+      "item": [
+        {
+          "name": "Criar autor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/autores",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "autores"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"João Guimarães Rosa\",\n  \"nacionalidade\": \"Brasileira\",\n  \"biografia\": \"Escritor e diplomata brasileiro\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Esperado: 201 Created"
+          }
+        },
+        {
+          "name": "Listar autores",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/autores",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "autores"
+              ]
+            },
+            "description": "Esperado: 200 OK"
+          }
+        },
+        {
+          "name": "Filtrar autores por nome",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/autores?nome=rosa",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "autores"
+              ],
+              "query": [
+                {
+                  "key": "nome",
+                  "value": "rosa"
+                }
+              ]
+            },
+            "description": "Esperado: 200 OK"
+          }
+        },
+        {
+          "name": "Buscar autor por id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/autores/{{autorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "autores",
+                "{{autorId}}"
+              ]
+            },
+            "description": "Esperado: 200 OK"
+          }
+        },
+        {
+          "name": "Criar autor inválido (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/autores",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "autores"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Esperado: 400 Bad Request"
+          }
+        },
+        {
+          "name": "Buscar autor inexistente (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/autores/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "autores",
+                "999999"
+              ]
+            },
+            "description": "Esperado: 404 Not Found"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Livros",
+      "item": [
+        {
+          "name": "Criar livro",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/livros",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "livros"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Grande Sertão: Veredas\",\n  \"categoriaId\": {{categoriaId}},\n  \"autoresIds\": [{{autorId}}],\n  \"isbn\": \"{{isbn}}\",\n  \"anoPublicacao\": 1956,\n  \"quantidadeTotal\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Esperado: 201 Created"
+          }
+        },
+        {
+          "name": "Criar livro com 1 exemplar",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/livros",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "livros"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Sagarana\",\n  \"categoriaId\": {{categoriaId}},\n  \"autoresIds\": [{{autorId}}],\n  \"isbn\": \"{{isbnUnico}}\",\n  \"anoPublicacao\": 1956,\n  \"quantidadeTotal\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Esperado: 201 Created"
+          }
+        },
+        {
+          "name": "Listar livros paginado e ordenado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/livros?page=0&size=2&sort=titulo,asc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "livros"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "2"
+                },
+                {
+                  "key": "sort",
+                  "value": "titulo,asc"
+                }
+              ]
+            },
+            "description": "Esperado: 200 OK"
+          }
+        },
+        {
+          "name": "Filtros combinados",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/livros?categoriaId={{categoriaId}}&autor=rosa&disponivel=true&page=0&size=2&sort=titulo,asc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "livros"
+              ],
+              "query": [
+                {
+                  "key": "categoriaId",
+                  "value": "{{categoriaId}}"
+                },
+                {
+                  "key": "autor",
+                  "value": "rosa"
+                },
+                {
+                  "key": "disponivel",
+                  "value": "true"
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "2"
+                },
+                {
+                  "key": "sort",
+                  "value": "titulo,asc"
+                }
+              ]
+            },
+            "description": "Esperado: 200 OK"
+          }
+        },
+        {
+          "name": "Filtrar livros por título",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/livros?titulo=sagarana",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "livros"
+              ],
+              "query": [
+                {
+                  "key": "titulo",
+                  "value": "sagarana"
+                }
+              ]
+            },
+            "description": "Esperado: 200 OK"
+          }
+        },
+        {
+          "name": "Filtrar livros por ano",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/livros?ano=1956",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "livros"
+              ],
+              "query": [
+                {
+                  "key": "ano",
+                  "value": "1956"
+                }
+              ]
+            },
+            "description": "Esperado: 200 OK"
+          }
+        },
+        {
+          "name": "Limite de tamanho de página",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/livros?size=9999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "livros"
+              ],
+              "query": [
+                {
+                  "key": "size",
+                  "value": "9999"
+                }
+              ]
+            },
+            "description": "Esperado: 200 OK"
+          }
+        },
+        {
+          "name": "Buscar livro por id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/livros/{{livroId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "livros",
+                "{{livroId}}"
+              ]
+            },
+            "description": "Esperado: 200 OK"
+          }
+        },
+        {
+          "name": "Buscar livro por ISBN",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/livros/isbn/{{isbn}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "livros",
+                "isbn",
+                "{{isbn}}"
+              ]
+            },
+            "description": "Esperado: 200 OK"
+          }
+        },
+        {
+          "name": "Atualizar livro",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/livros/{{livroId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "livros",
+                "{{livroId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Grande Sertão: Veredas\",\n  \"categoriaId\": {{categoriaId}},\n  \"autoresIds\": [{{autorId}}],\n  \"isbn\": \"{{isbn}}\",\n  \"anoPublicacao\": 1956,\n  \"quantidadeTotal\": 8\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Esperado: 200 OK"
+          }
+        },
+        {
+          "name": "Criar livro inválido (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/livros",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "livros"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Grande Sertão: Veredas\",\n  \"categoriaId\": {{categoriaId}},\n  \"autoresIds\": [{{autorId}}],\n  \"isbn\": \"123\",\n  \"anoPublicacao\": 1956,\n  \"quantidadeTotal\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Esperado: 400 Bad Request"
+          }
+        },
+        {
+          "name": "RN12 - Livro sem autor (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/livros",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "livros"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Grande Sertão: Veredas\",\n  \"categoriaId\": {{categoriaId}},\n  \"autoresIds\": [],\n  \"isbn\": \"7000000000000\",\n  \"anoPublicacao\": 1956,\n  \"quantidadeTotal\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Esperado: 400 Bad Request"
+          }
+        },
+        {
+          "name": "RN12 - Autor inexistente (404)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/livros",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "livros"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Grande Sertão: Veredas\",\n  \"categoriaId\": {{categoriaId}},\n  \"autoresIds\": [999999],\n  \"isbn\": \"7000000000000\",\n  \"anoPublicacao\": 1956,\n  \"quantidadeTotal\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Esperado: 404 Not Found"
+          }
+        },
+        {
+          "name": "RN12 - Categoria inexistente (404)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/livros",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "livros"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Grande Sertão: Veredas\",\n  \"categoriaId\": 999999,\n  \"autoresIds\": [{{autorId}}],\n  \"isbn\": \"7000000000000\",\n  \"anoPublicacao\": 1956,\n  \"quantidadeTotal\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Esperado: 404 Not Found"
+          }
+        },
+        {
+          "name": "Ordenação inválida (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/livros?sort=inexistente",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "livros"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "inexistente"
+                }
+              ]
+            },
+            "description": "Esperado: 400 Bad Request"
+          }
+        },
+        {
+          "name": "Buscar livro inexistente (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/livros/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "livros",
+                "999999"
+              ]
+            },
+            "description": "Esperado: 404 Not Found"
+          }
+        },
+        {
+          "name": "RN01 - ISBN duplicado (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/livros",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "livros"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Grande Sertão: Veredas\",\n  \"categoriaId\": {{categoriaId}},\n  \"autoresIds\": [{{autorId}}],\n  \"isbn\": \"{{isbn}}\",\n  \"anoPublicacao\": 1956,\n  \"quantidadeTotal\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Esperado: 409 Conflict"
+          }
+        },
+        {
+          "name": "RN11 - Remover categoria com livros (409)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categorias/{{categoriaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categorias",
+                "{{categoriaId}}"
+              ]
+            },
+            "description": "Esperado: 409 Conflict"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Leitores",
+      "item": [
+        {
+          "name": "Criar leitor ALUNO",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/leitores",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "leitores"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Fernanda Alves\",\n  \"email\": \"fernanda.alves@ifes.edu.br\",\n  \"tipo\": \"ALUNO\",\n  \"endereco\": {\n    \"logradouro\": \"Rua das Flores, 100\",\n    \"cidade\": \"Serra\",\n    \"uf\": \"ES\",\n    \"cep\": \"29160-000\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Esperado: 201 Created"
+          }
+        },
+        {
+          "name": "Criar leitor PROFESSOR",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/leitores",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "leitores"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Carlos Lima\",\n  \"email\": \"carlos.lima@ifes.edu.br\",\n  \"tipo\": \"PROFESSOR\",\n  \"endereco\": {\n    \"logradouro\": \"Rua das Flores, 100\",\n    \"cidade\": \"Serra\",\n    \"uf\": \"ES\",\n    \"cep\": \"29160-000\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Esperado: 201 Created"
+          }
+        },
+        {
+          "name": "Criar leitor para remover",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/leitores",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "leitores"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Fernanda Alves\",\n  \"email\": \"fernanda.remover@ifes.edu.br\",\n  \"tipo\": \"ALUNO\",\n  \"endereco\": {\n    \"logradouro\": \"Rua das Flores, 100\",\n    \"cidade\": \"Serra\",\n    \"uf\": \"ES\",\n    \"cep\": \"29160-000\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Esperado: 201 Created"
+          }
+        },
+        {
+          "name": "Listar leitores paginado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/leitores?page=0&size=2&sort=nome,asc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "leitores"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "2"
+                },
+                {
+                  "key": "sort",
+                  "value": "nome,asc"
+                }
+              ]
+            },
+            "description": "Esperado: 200 OK"
+          }
+        },
+        {
+          "name": "Filtrar leitores por nome e tipo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/leitores?nome=carlos&tipo=PROFESSOR",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "leitores"
+              ],
+              "query": [
+                {
+                  "key": "nome",
+                  "value": "carlos"
+                },
+                {
+                  "key": "tipo",
+                  "value": "PROFESSOR"
+                }
+              ]
+            },
+            "description": "Esperado: 200 OK"
+          }
+        },
+        {
+          "name": "Buscar leitor por id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/leitores/{{leitorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "leitores",
+                "{{leitorId}}"
+              ]
+            },
+            "description": "Esperado: 200 OK"
+          }
+        },
+        {
+          "name": "Atualizar leitor",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/leitores/{{leitorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "leitores",
+                "{{leitorId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Fernanda Alves Souza\",\n  \"email\": \"fernanda.alves@ifes.edu.br\",\n  \"tipo\": \"ALUNO\",\n  \"endereco\": {\n    \"logradouro\": \"Rua das Flores, 100\",\n    \"cidade\": \"Serra\",\n    \"uf\": \"ES\",\n    \"cep\": \"29160-000\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Esperado: 200 OK"
+          }
+        },
+        {
+          "name": "Remover leitor",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/leitores/{{leitorRemoverId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "leitores",
+                "{{leitorRemoverId}}"
+              ]
+            },
+            "description": "Esperado: 204 No Content"
+          }
+        },
+        {
+          "name": "Criar leitor inválido (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/leitores",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "leitores"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Fernanda Alves\",\n  \"email\": \"email-invalido\",\n  \"tipo\": \"ALUNO\",\n  \"endereco\": {\n    \"logradouro\": \"Rua das Flores, 100\",\n    \"cidade\": \"Serra\",\n    \"uf\": \"ES\",\n    \"cep\": \"29160-000\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Esperado: 400 Bad Request"
+          }
+        },
+        {
+          "name": "Criar leitor sem endereço (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/leitores",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "leitores"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Fernanda Alves\",\n  \"email\": \"sem.endereco@ifes.edu.br\",\n  \"tipo\": \"ALUNO\",\n  \"endereco\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Esperado: 400 Bad Request"
+          }
+        },
+        {
+          "name": "Buscar leitor inexistente (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/leitores/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "leitores",
+                "999999"
+              ]
+            },
+            "description": "Esperado: 404 Not Found"
+          }
+        },
+        {
+          "name": "RN02 - E-mail duplicado (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/leitores",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "leitores"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Fernanda Alves\",\n  \"email\": \"fernanda.alves@ifes.edu.br\",\n  \"tipo\": \"ALUNO\",\n  \"endereco\": {\n    \"logradouro\": \"Rua das Flores, 100\",\n    \"cidade\": \"Serra\",\n    \"uf\": \"ES\",\n    \"cep\": \"29160-000\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Esperado: 409 Conflict"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Empréstimos",
+      "item": [
+        {
+          "name": "Emprestar livro",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/emprestimos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "emprestimos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"livroId\": {{livroUnicoId}},\n  \"leitorId\": {{professorId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Esperado: 201 Created"
+          }
+        },
+        {
+          "name": "Listar empréstimos paginado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/emprestimos?page=0&size=2&sort=id,desc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "emprestimos"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "2"
+                },
+                {
+                  "key": "sort",
+                  "value": "id,desc"
+                }
+              ]
+            },
+            "description": "Esperado: 200 OK"
+          }
+        },
+        {
+          "name": "Filtrar por leitor e status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/emprestimos?leitorId={{professorId}}&status=ATIVO",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "emprestimos"
+              ],
+              "query": [
+                {
+                  "key": "leitorId",
+                  "value": "{{professorId}}"
+                },
+                {
+                  "key": "status",
+                  "value": "ATIVO"
+                }
+              ]
+            },
+            "description": "Esperado: 200 OK"
+          }
+        },
+        {
+          "name": "Filtrar por livro",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/emprestimos?livroId={{livroUnicoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "emprestimos"
+              ],
+              "query": [
+                {
+                  "key": "livroId",
+                  "value": "{{livroUnicoId}}"
+                }
+              ]
+            },
+            "description": "Esperado: 200 OK"
+          }
+        },
+        {
+          "name": "Filtrar por data",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/emprestimos?data={{dataEmprestimo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "emprestimos"
+              ],
+              "query": [
+                {
+                  "key": "data",
+                  "value": "{{dataEmprestimo}}"
+                }
+              ]
+            },
+            "description": "Esperado: 200 OK"
+          }
+        },
+        {
+          "name": "Buscar empréstimo por id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/emprestimos/{{emprestimoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "emprestimos",
+                "{{emprestimoId}}"
+              ]
+            },
+            "description": "Esperado: 200 OK"
+          }
+        },
+        {
+          "name": "Listar empréstimos atrasados (dados da V2)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/emprestimos/atrasados",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "emprestimos",
+                "atrasados"
+              ]
+            },
+            "description": "Esperado: 200 OK"
+          }
+        },
+        {
+          "name": "RN03 - Livro sem exemplar disponível (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/emprestimos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "emprestimos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"livroId\": {{livroUnicoId}},\n  \"leitorId\": {{leitorId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Esperado: 409 Conflict"
+          }
+        },
+        {
+          "name": "RN09 - Remover livro com empréstimo ativo (409)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/livros/{{livroUnicoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "livros",
+                "{{livroUnicoId}}"
+              ]
+            },
+            "description": "Esperado: 409 Conflict"
+          }
+        },
+        {
+          "name": "RN09 - Remover leitor com empréstimo ativo (409)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/leitores/{{professorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "leitores",
+                "{{professorId}}"
+              ]
+            },
+            "description": "Esperado: 409 Conflict"
+          }
+        },
+        {
+          "name": "Devolver empréstimo",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/emprestimos/{{emprestimoId}}/devolucao",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "emprestimos",
+                "{{emprestimoId}}",
+                "devolucao"
+              ]
+            },
+            "description": "Esperado: 200 OK"
+          }
+        },
+        {
+          "name": "RN08 - Devolver de novo (409)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/emprestimos/{{emprestimoId}}/devolucao",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "emprestimos",
+                "{{emprestimoId}}",
+                "devolucao"
+              ]
+            },
+            "description": "Esperado: 409 Conflict"
+          }
+        },
+        {
+          "name": "Integridade - Remover livro com histórico (409)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/livros/{{livroUnicoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "livros",
+                "{{livroUnicoId}}"
+              ]
+            },
+            "description": "Esperado: 409 Conflict"
+          }
+        },
+        {
+          "name": "RN04 - 1º empréstimo do aluno",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/emprestimos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "emprestimos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"livroId\": {{livroId}},\n  \"leitorId\": {{leitorId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Esperado: 201 Created"
+          }
+        },
+        {
+          "name": "RN04 - 2º empréstimo do aluno",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/emprestimos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "emprestimos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"livroId\": {{livroId}},\n  \"leitorId\": {{leitorId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Esperado: 201 Created"
+          }
+        },
+        {
+          "name": "RN04 - 3º empréstimo do aluno",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/emprestimos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "emprestimos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"livroId\": {{livroId}},\n  \"leitorId\": {{leitorId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Esperado: 201 Created"
+          }
+        },
+        {
+          "name": "RN04 - Limite do ALUNO (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/emprestimos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "emprestimos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"livroId\": {{livroId}},\n  \"leitorId\": {{leitorId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Esperado: 409 Conflict"
+          }
+        },
+        {
+          "name": "RN13 - Total menor que emprestados (409)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/livros/{{livroId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "livros",
+                "{{livroId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Grande Sertão: Veredas\",\n  \"categoriaId\": {{categoriaId}},\n  \"autoresIds\": [{{autorId}}],\n  \"isbn\": \"{{isbn}}\",\n  \"anoPublicacao\": 1956,\n  \"quantidadeTotal\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Esperado: 409 Conflict"
+          }
+        },
+        {
+          "name": "RN05 - Leitor com atraso (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/emprestimos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "emprestimos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"livroId\": {{livroId}},\n  \"leitorId\": {{leitorAtrasadoId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Esperado: 409 Conflict"
+          }
+        },
+        {
+          "name": "Emprestar com corpo inválido (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/emprestimos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "emprestimos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"livroId\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Esperado: 400 Bad Request"
+          }
+        },
+        {
+          "name": "RN10 - Livro inexistente (404)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/emprestimos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "emprestimos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"livroId\": 999999,\n  \"leitorId\": {{professorId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Esperado: 404 Not Found"
+          }
+        },
+        {
+          "name": "RN10 - Leitor inexistente (404)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/emprestimos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "emprestimos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"livroId\": {{livroId}},\n  \"leitorId\": 999999\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Esperado: 404 Not Found"
+          }
+        },
+        {
+          "name": "RN10 - Empréstimo inexistente (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/emprestimos/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "emprestimos",
+                "999999"
+              ]
+            },
+            "description": "Esperado: 404 Not Found"
+          }
+        },
+        {
+          "name": "RN10 - Devolver empréstimo inexistente (404)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/emprestimos/999999/devolucao",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "emprestimos",
+                "999999",
+                "devolucao"
+              ]
+            },
+            "description": "Esperado: 404 Not Found"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Multas",
+      "item": [
+        {
+          "name": "Listar multas (dados da V2)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/multas?sort=id,asc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "multas"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "id,asc"
+                }
+              ]
+            },
+            "description": "Esperado: 200 OK"
+          }
+        },
+        {
+          "name": "Buscar multa por id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/multas/{{multaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "multas",
+                "{{multaId}}"
+              ]
+            },
+            "description": "Esperado: 200 OK"
+          }
+        },
+        {
+          "name": "Filtrar multas por leitor sem multa",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/multas?leitorId={{professorId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "multas"
+              ],
+              "query": [
+                {
+                  "key": "leitorId",
+                  "value": "{{professorId}}"
+                }
+              ]
+            },
+            "description": "Esperado: 200 OK"
+          }
+        },
+        {
+          "name": "Pagar multa",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/multas/{{multaId}}/pagamento",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "multas",
+                "{{multaId}}",
+                "pagamento"
+              ]
+            },
+            "description": "Esperado: 200 OK"
+          }
+        },
+        {
+          "name": "Pagar multa já paga (409)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/multas/{{multaId}}/pagamento",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "multas",
+                "{{multaId}}",
+                "pagamento"
+              ]
+            },
+            "description": "Esperado: 409 Conflict"
+          }
+        },
+        {
+          "name": "Multa inexistente (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/multas/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "multas",
+                "999999"
+              ]
+            },
+            "description": "Esperado: 404 Not Found"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Relatórios",
+      "item": [
+        {
+          "name": "Livros mais emprestados",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/relatorios/livros-mais-emprestados",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "relatorios",
+                "livros-mais-emprestados"
+              ]
+            },
+            "description": "Esperado: 200 OK"
+          }
+        },
+        {
+          "name": "Livros mais emprestados com limite",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/relatorios/livros-mais-emprestados?limite=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "relatorios",
+                "livros-mais-emprestados"
+              ],
+              "query": [
+                {
+                  "key": "limite",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Esperado: 200 OK"
+          }
+        },
+        {
+          "name": "Limite inválido (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/relatorios/livros-mais-emprestados?limite=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "relatorios",
+                "livros-mais-emprestados"
+              ],
+              "query": [
+                {
+                  "key": "limite",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": "Esperado: 400 Bad Request"
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "categoriaId",
+      "value": "4",
+      "description": "Criada em 'Criar categoria'"
+    },
+    {
+      "key": "categoriaVaziaId",
+      "value": "5",
+      "description": "Criada em 'Criar categoria sem livros'"
+    },
+    {
+      "key": "autorId",
+      "value": "7",
+      "description": "Criado em 'Criar autor'"
+    },
+    {
+      "key": "livroId",
+      "value": "7",
+      "description": "Criado em 'Criar livro'"
+    },
+    {
+      "key": "livroUnicoId",
+      "value": "8",
+      "description": "Criado em 'Criar livro com 1 exemplar'"
+    },
+    {
+      "key": "isbn",
+      "value": "9786500000001",
+      "description": "ISBN do 'Criar livro'"
+    },
+    {
+      "key": "isbnUnico",
+      "value": "9786500000002",
+      "description": "ISBN do 'Criar livro com 1 exemplar'"
+    },
+    {
+      "key": "leitorId",
+      "value": "5",
+      "description": "Criado em 'Criar leitor ALUNO'"
+    },
+    {
+      "key": "professorId",
+      "value": "6",
+      "description": "Criado em 'Criar leitor PROFESSOR'"
+    },
+    {
+      "key": "leitorRemoverId",
+      "value": "7",
+      "description": "Criado em 'Criar leitor para remover'"
+    },
+    {
+      "key": "emprestimoId",
+      "value": "5",
+      "description": "Criado em 'Emprestar livro'"
+    },
+    {
+      "key": "dataEmprestimo",
+      "value": "2026-12-06",
+      "description": "Troque pela data de hoje (AAAA-MM-DD) antes de 'Filtrar por data'"
+    },
+    {
+      "key": "leitorAtrasadoId",
+      "value": "2",
+      "description": "Bruno Lima, da V2: empréstimo ativo e atrasado"
+    },
+    {
+      "key": "multaId",
+      "value": "1",
+      "description": "Multa em aberto da V2"
+    }
+  ]
+}
