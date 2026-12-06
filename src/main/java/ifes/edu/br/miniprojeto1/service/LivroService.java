@@ -59,7 +59,7 @@ public class LivroService {
 
     @Transactional
     public LivroResponse criar(LivroRequest request) {
-        regrasCadastro.forEach(regra -> regra.validar(null, request));        // RN01
+        regrasCadastro.forEach(regra -> regra.validarCadastro(request));        // RN01
         Livro livro = livroMapper.toEntity(request,
                 carregarCategoria(request.categoriaId()),                       // RN12
                 carregarAutores(request.autoresIds()));                         // RN12
@@ -69,7 +69,7 @@ public class LivroService {
     @Transactional
     public LivroResponse atualizar(Long id, LivroRequest request) {
         Livro livro = carregar(id);                                             // RN10
-        regrasCadastro.forEach(regra -> regra.validar(id, request));          // RN01, RN13
+        regrasCadastro.forEach(regra -> regra.validarAtualizacao(id, request));          // RN01, RN13
         livroMapper.atualizarEntidade(livro, request,                           // dirty checking
                 carregarCategoria(request.categoriaId()),                       // RN12
                 carregarAutores(request.autoresIds()));                         // RN12

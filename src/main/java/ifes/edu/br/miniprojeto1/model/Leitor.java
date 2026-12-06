@@ -18,7 +18,7 @@ public class Leitor {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "nome", nullable = false)
+    @Column(name = "nome", nullable = false, length = 100)
     private String nome;
 
     @Column(name = "email", nullable = false, unique = true)

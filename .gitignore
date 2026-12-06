@@ -37,3 +37,6 @@ build/
 
 ### Banco H2 ###
 data/
+mvnw
+mvnw.cmd
+.mvn/wrapper/maven-wrapper.properties

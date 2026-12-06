@@ -12,6 +12,6 @@ import lombok.Setter;
 @NoArgsConstructor
 public class MultaAvaria extends Multa {
     @Enumerated(EnumType.STRING)
-    @Column(name = "nivel_degradacao", nullable = true, length = 20)
+    @Column(name = "nivel_degradacao", length = 20)
     private NivelDegradacao nivelDegradacao;
 }

@@ -12,6 +12,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Optional;
+
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -21,9 +23,9 @@ public class AutorService {
     private final AutorMapper autorMapper;
 
     public Page<AutorResponse> listar(String nome, Pageable pageable) {
-        Page<Autor> autores = nome == null
-                ? autorRepository.findAll(pageable)
-                : autorRepository.findByNomeContainingIgnoreCase(nome, pageable);
+        Page<Autor> autores = Optional.ofNullable(nome)
+                .map(filtro -> autorRepository.findByNomeContainingIgnoreCase(filtro, pageable))
+                .orElseGet(() -> autorRepository.findAll(pageable));
         return autores.map(autorMapper::toResponse);
     }
 

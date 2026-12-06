@@ -24,7 +24,7 @@ public class EmprestimoMapper {
         return emprestimo;
     }
 
-    public EmprestimoResponse toResponse(Emprestimo emprestimo, LocalDate hoje) {
+    public EmprestimoResponse toResponse(Emprestimo emprestimo) {
         return new EmprestimoResponse(
                 emprestimo.getId(),
                 emprestimo.getLivro().getId(),
@@ -33,7 +33,7 @@ public class EmprestimoMapper {
                 emprestimo.getDataPrevistaDevolucao(),
                 emprestimo.getDataDevolucao(),
                 emprestimo.getStatus(),
-                emprestimo.estaAtrasado(hoje),
+                emprestimo.estaAtrasado(),
                 multaMapper.toResponseList(emprestimo.getMultas())
         );
     }

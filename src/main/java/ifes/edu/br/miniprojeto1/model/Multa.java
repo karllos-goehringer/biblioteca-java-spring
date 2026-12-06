@@ -30,9 +30,9 @@ public abstract class Multa {
 
     @Column(name="data_multa",nullable = false)
     private LocalDate dataMulta;
-    @Column(name="data_pagamento_multa",nullable = true)
+    @Column(name = "data_pagamento_multa")
     private LocalDate dataPagamentoMulta;
-    @Column(name="valorMulta",nullable = false,precision = 10, scale = 2)
+    @Column(name = "valor_multa", nullable = false, precision = 10, scale = 2)
     private BigDecimal valorMulta;
 
     public void pagar(LocalDate dataPagamento) {

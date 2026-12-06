@@ -7,8 +7,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
-import java.util.Optional;
-
 @Component
 @Order(1)
 @RequiredArgsConstructor
@@ -17,11 +15,15 @@ public class IsbnUnicoRegra implements RegraCadastroLivro {
     private final LivroRepository livroRepository;
 
     @Override
-    public void validar(Long id, LivroRequest request) {
-        boolean duplicado = Optional.ofNullable(id)
-                .map(livroId -> livroRepository.existsByIsbnAndIdNot(request.isbn(), livroId))
-                .orElseGet(() -> livroRepository.existsByIsbn(request.isbn()));
-        if (duplicado) {
+    public void validarCadastro(LivroRequest request) {
+        if (livroRepository.existsByIsbn(request.isbn())) {
+            throw new IsbnJaCadastradoException(request.isbn());
+        }
+    }
+
+    @Override
+    public void validarAtualizacao(Long id, LivroRequest request) {
+        if (livroRepository.existsByIsbnAndIdNot(request.isbn(), id)) {
             throw new IsbnJaCadastradoException(request.isbn());
         }
     }

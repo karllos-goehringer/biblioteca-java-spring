@@ -19,6 +19,7 @@ spring:
   data:
     web:
       pageable:
+        default-page-size: 10
         max-page-size: 20
 
 biblioteca:
@@ -30,3 +31,5 @@ biblioteca:
     prazo-dias: 14
     limite-emprestimos: 5
     multa-diaria: 0.50
+  relatorio:
+    limite-padrao: 5

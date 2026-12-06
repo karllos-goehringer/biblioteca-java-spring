@@ -20,8 +20,8 @@ public class LeitorSemAtrasoRegra implements RegraEmprestimo {
     private final EmprestimoRepository emprestimoRepository;
 
     @Override
-    public void validar(Livro livro, Leitor leitor, PoliticaEmprestimo politica, LocalDate hoje) {
-        if (emprestimoRepository.existsByLeitorIdAndStatusAndDataPrevistaDevolucaoBefore(leitor.getId(), StatusEmprestimo.ATIVO, hoje)) {
+    public void validar(Livro livro, Leitor leitor, PoliticaEmprestimo politica) {
+        if (emprestimoRepository.existsByLeitorIdAndStatusAndDataPrevistaDevolucaoBefore(leitor.getId(), StatusEmprestimo.ATIVO, LocalDate.now())) {
             throw new LeitorComEmprestimoAtrasadoException(leitor.getId());
         }
     }

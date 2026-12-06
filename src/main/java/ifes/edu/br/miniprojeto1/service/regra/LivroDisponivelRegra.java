@@ -7,14 +7,13 @@ import ifes.edu.br.miniprojeto1.service.strategy.PoliticaEmprestimo;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
-import java.time.LocalDate;
 
 @Component
 @Order(1)
 public class LivroDisponivelRegra implements RegraEmprestimo {
 
     @Override
-    public void validar(Livro livro, Leitor leitor, PoliticaEmprestimo politica, LocalDate hoje) {
+    public void validar(Livro livro, Leitor leitor, PoliticaEmprestimo politica) {
         if (livro.getQuantidadeDisponivel() <= 0) {
             throw new LivroIndisponivelException(livro.getId());
         }

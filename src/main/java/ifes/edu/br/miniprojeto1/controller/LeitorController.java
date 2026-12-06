@@ -8,7 +8,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.data.web.PageableDefault;
+import org.springframework.data.web.SortDefault;
 import org.springframework.data.web.PagedModel;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -23,7 +23,6 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
-import java.util.List;
 
 @RestController
 @RequestMapping("/leitores")
@@ -35,7 +34,7 @@ public class LeitorController {
     @GetMapping
     public PagedModel<LeitorResponse> listar(
             @ModelAttribute LeitorFiltro filtro,
-            @PageableDefault(size = 10, sort = "id", direction = Sort.Direction.ASC) Pageable pageable ) {
+            @SortDefault(sort = "id", direction = Sort.Direction.ASC) Pageable pageable ) {
         return new PagedModel<>(leitorService.listar(filtro, pageable));
     }
 

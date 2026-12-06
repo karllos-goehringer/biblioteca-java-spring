@@ -47,20 +47,19 @@ public class Emprestimo implements IEmprestavel {
     private List<Multa> multas = new ArrayList<>();
 
     public void devolver(LocalDate data) {
-        if (status == StatusEmprestimo.DEVOLVIDO) {
+        if (status.equals(StatusEmprestimo.DEVOLVIDO)) {
             throw new EmprestimoJaDevolvidoException(id);
         }
         this.dataDevolucao = data;
         this.status = StatusEmprestimo.DEVOLVIDO;
     }
 
-    public long diasAtraso(LocalDate hoje) {
-        LocalDate referencia = Optional.ofNullable(dataDevolucao).orElse(hoje);
+    public long diasAtraso() {
+        LocalDate referencia = Optional.ofNullable(dataDevolucao).orElse(LocalDate.now());
         return Math.max(0, ChronoUnit.DAYS.between(dataPrevistaDevolucao, referencia));
     }
 
-    // Atrasado = ATIVO com prazo vencido; calculado, nunca gravado
-    public boolean estaAtrasado(LocalDate hoje) {
-        return status == StatusEmprestimo.ATIVO && dataPrevistaDevolucao.isBefore(hoje);
+    public boolean estaAtrasado() {
+        return status == StatusEmprestimo.ATIVO && dataPrevistaDevolucao.isBefore(LocalDate.now());
     }
 }

@@ -68,25 +68,23 @@ public class EmprestimoService {
     }
 
     public Page<EmprestimoResponse> listar(EmprestimoFiltro filtro, Pageable pageable) {
-        LocalDate hoje = hoje();
         Specification<Emprestimo> specification = Specification.allOf(
                 EmprestimoSpecs.leitorIgual(filtro.leitorId()),
                 EmprestimoSpecs.livroIgual(filtro.livroId()),
                 EmprestimoSpecs.dataEmprestimoIgual(filtro.data()),
                 EmprestimoSpecs.statusIgual(filtro.status()));
         return emprestimoRepository.findAll(specification, pageable)
-                .map(emprestimo -> emprestimoMapper.toResponse(emprestimo, hoje));
+                .map(emprestimoMapper::toResponse);
     }
 
     public Page<EmprestimoResponse> listarAtrasados(Pageable pageable) {
-        LocalDate hoje = hoje();
         return emprestimoRepository
-                .findByStatusAndDataPrevistaDevolucaoBefore(StatusEmprestimo.ATIVO, hoje, pageable)
-                .map(emprestimo -> emprestimoMapper.toResponse(emprestimo, hoje));
+                .findByStatusAndDataPrevistaDevolucaoBefore(StatusEmprestimo.ATIVO, LocalDate.now(clock), pageable)
+                .map(emprestimoMapper::toResponse);
     }
 
     public EmprestimoResponse buscarPorId(Long id) {
-        return emprestimoMapper.toResponse(carregar(id), hoje());
+        return emprestimoMapper.toResponse(carregar(id));
     }
 
     @Transactional
@@ -96,30 +94,32 @@ public class EmprestimoService {
         Leitor leitor = leitorRepository.findById(request.leitorId())
                 .orElseThrow(() -> new LeitorNaoEncontradoException(request.leitorId()));  // RN10
         PoliticaEmprestimo politica = politicas.get(leitor.getTipo());
-        LocalDate hoje = hoje();
 
-        regras.forEach(regra -> regra.validar(livro, leitor, politica, hoje)); // RN03, RN04, RN05
+        regras.forEach(regra -> regra.validar(livro, leitor, politica)); // RN03, RN04, RN05
 
-        livro.retirarExemplar();                                               // RN03 e RN14 (@Version)
-        LocalDate dataPrevista = hoje.plusDays(politica.prazoEmDias());       // RN06
+        livro.retirarExemplar();                                               // RN03 e RN14
+        LocalDate dataPrevista = LocalDate.now(clock).plusDays(politica.prazoEmDias());       // RN06
         Emprestimo emprestimo = emprestimoRepository.save(
-                emprestimoMapper.toEntity(livro, leitor, hoje, dataPrevista));
-        return emprestimoMapper.toResponse(emprestimo, hoje);
+                emprestimoMapper.toEntity(livro, leitor, LocalDate.now(clock), dataPrevista));
+        return emprestimoMapper.toResponse(emprestimo);
     }
 
     @Transactional
     public EmprestimoResponse devolver(Long id) {
         Emprestimo emprestimo = carregar(id);
         PoliticaEmprestimo politica = politicas.get(emprestimo.getLeitor().getTipo());
-        LocalDate hoje = hoje();
 
-        emprestimo.devolver(hoje);                                             // RN08
+        emprestimo.devolver(LocalDate.now(clock));                                             // RN08
         emprestimo.getLivro().devolverExemplar();                              // RN03
-        long diasAtraso = emprestimo.diasAtraso(hoje);
+        long diasAtraso = emprestimo.diasAtraso();
         Optional.of(politica.calcularMulta(diasAtraso))                        // RN07
-                .filter(valor -> valor.signum() > 0)
-                .ifPresent(valor -> registrarMultaAtraso(emprestimo, diasAtraso, valor, hoje));
-        return emprestimoMapper.toResponse(emprestimo, hoje);
+                .filter(EmprestimoService::temValorACobrar)
+                .ifPresent(valor -> registrarMultaAtraso(emprestimo, diasAtraso, valor,LocalDate.now(clock)));
+        return emprestimoMapper.toResponse(emprestimo);
+    }
+
+    private static boolean temValorACobrar(BigDecimal valorMulta) {
+        return valorMulta.compareTo(BigDecimal.ZERO) > 0;
     }
 
     private void registrarMultaAtraso(Emprestimo emprestimo, long diasAtraso, BigDecimal valor, LocalDate hoje) {
@@ -135,9 +135,5 @@ public class EmprestimoService {
     private Emprestimo carregar(Long id) {
         return emprestimoRepository.findById(id)
                 .orElseThrow(() -> new EmprestimoNaoEncontradoException(id));
-    }
-
-    private LocalDate hoje() {
-        return LocalDate.now(clock);
     }
 }

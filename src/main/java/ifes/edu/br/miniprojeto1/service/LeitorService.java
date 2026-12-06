@@ -42,14 +42,14 @@ public class LeitorService {
 
     @Transactional
     public LeitorResponse criar(LeitorRequest request) {
-        regrasCadastro.forEach(regra -> regra.validar(null, request));        // RN02
+        regrasCadastro.forEach(regra -> regra.validarCadastro(request));        // RN02
         return leitorMapper.toResponse(leitorRepository.save(leitorMapper.toEntity(request)));
     }
 
     @Transactional
     public LeitorResponse atualizar(Long id, LeitorRequest request) {
         Leitor leitor = carregar(id);                                           // RN10
-        regrasCadastro.forEach(regra -> regra.validar(id, request));          // RN02
+        regrasCadastro.forEach(regra -> regra.validarAtualizacao(id, request));          // RN02
         leitorMapper.atualizarEntidade(leitor, request);                        // dirty checking
         return leitorMapper.toResponse(leitor);
     }

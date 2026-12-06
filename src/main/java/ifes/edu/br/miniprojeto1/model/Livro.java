@@ -20,7 +20,7 @@ public class Livro {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "titulo", nullable = false)
+    @Column(name = "titulo", nullable = false, length = 150)
     private String titulo;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -61,7 +61,6 @@ public class Livro {
         quantidadeDisponivel++;
     }
 
-    // Muda o total preservando a quantidade de exemplares emprestados
     public void alterarQuantidadeTotal(int novaQuantidade) {
         quantidadeDisponivel += novaQuantidade - quantidadeTotal;
         quantidadeTotal = novaQuantidade;

@@ -6,7 +6,7 @@ import ifes.edu.br.miniprojeto1.service.MultaService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.data.web.PageableDefault;
+import org.springframework.data.web.SortDefault;
 import org.springframework.data.web.PagedModel;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -25,7 +25,7 @@ public class MultaController {
     @GetMapping
     public PagedModel<MultaResponse> listar(
             @ModelAttribute MultaFiltro filtro,
-            @PageableDefault(size = 10, sort = "id", direction = Sort.Direction.ASC) Pageable pageable) {
+            @SortDefault(sort = "id", direction = Sort.Direction.ASC) Pageable pageable) {
         return new PagedModel<>(multaService.listar(filtro, pageable));
     }
 

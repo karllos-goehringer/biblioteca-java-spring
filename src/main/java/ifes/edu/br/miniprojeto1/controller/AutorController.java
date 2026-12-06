@@ -7,7 +7,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.data.web.PageableDefault;
+import org.springframework.data.web.SortDefault;
 import org.springframework.data.web.PagedModel;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -31,7 +31,7 @@ public class AutorController {
     @GetMapping
     public PagedModel<AutorResponse> listar(
             @RequestParam(required = false) String nome,
-            @PageableDefault(size = 10, sort = "nome", direction = Sort.Direction.ASC) Pageable pageable) {
+            @SortDefault(sort = "nome", direction = Sort.Direction.ASC) Pageable pageable) {
         return new PagedModel<>(autorService.listar(nome, pageable));
     }
 

@@ -17,6 +17,8 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
@@ -64,10 +66,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                                                                   HttpHeaders headers,
                                                                   HttpStatusCode status,
                                                                   WebRequest request) {
-        Map<String, String> erros = new LinkedHashMap<>();
-        for (FieldError erro : ex.getBindingResult().getFieldErrors()) {
-            erros.putIfAbsent(erro.getField(), erro.getDefaultMessage());
-        }
+
+        Map<String, String> erros = ex.getBindingResult().getFieldErrors().stream()
+                .collect(Collectors.toMap(
+                        FieldError::getField,
+                        erro -> Objects.requireNonNullElse(erro.getDefaultMessage(), "valor inválido"),
+                        (primeira, segunda) -> primeira,
+                        LinkedHashMap::new));
 
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, "Um ou mais campos são inválidos");
         problem.setTitle("Dados inválidos");

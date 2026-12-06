@@ -20,7 +20,7 @@ public class RelatorioController {
 
     @GetMapping("/livros-mais-emprestados")
     public List<LivroRanking> livrosMaisEmprestados(
-            @RequestParam(defaultValue = "5") @Positive(message = "limite deve ser maior que zero") int limite) {
+            @RequestParam(defaultValue = "${biblioteca.relatorio.limite-padrao}") @Positive(message = "limite deve ser maior que zero") int limite) {
         return relatorioService.livrosMaisEmprestados(limite);
     }
 }
