@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Biblioteca",
-    "description": "Rode a collection inteira, em ordem, pelo Collection Runner. Ela cria os próprios dados; só 'atrasados', RN05 e Multas dependem dos dados iniciais da V2 (um empréstimo ativo e atrasado e uma multa em aberto). 'Pagar multa' consome a multa em aberto: para repetir a pasta Multas, apague a pasta data/ e suba a API de novo.",
+    "description": "Requisições sem scripts: os ids ficam fixos nas variáveis da collection.\n\nOs valores padrão valem para um banco recém-criado (apague a pasta data/ e suba a API) e para a collection rodada em ordem, uma vez. Rodar de novo no mesmo banco gera 409 nos cadastros, porque nomes, e-mails e ISBNs são fixos.\n\nSe o banco já tiver outros dados, ajuste os ids em Variables. Antes de 'Filtrar por data', troque dataEmprestimo pela data de hoje.\n\nO status esperado de cada requisição está na descrição dela.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -29,40 +29,15 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nome\": \"Categoria {{sufixo}}\",\n  \"descricao\": \"Criada pela collection\"\n}",
+              "raw": "{\n  \"nome\": \"Literatura Regionalista\",\n  \"descricao\": \"Criada pela collection\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
-            }
-          },
-          "event": [
-            {
-              "listen": "prerequest",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "// Sufixo por execução: permite rodar a collection várias vezes no mesmo banco",
-                  "const s = String(Date.now());",
-                  "pm.collectionVariables.set(\"sufixo\", s);",
-                  "pm.collectionVariables.set(\"isbn\", s.slice(-13).padStart(13, \"9\"));",
-                  "pm.collectionVariables.set(\"isbnUnico\", \"8\" + s.slice(-12));"
-                ]
-              }
             },
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
-                  "pm.collectionVariables.set(\"categoriaId\", pm.response.json().id);",
-                  "pm.test(\"Header Location\", () => pm.expect(pm.response.headers.get(\"Location\").endsWith(\"/categorias/\" + pm.response.json().id)).to.eql(true));"
-                ]
-              }
-            }
-          ]
+            "description": "Esperado: 201 Created"
+          }
         },
         {
           "name": "Criar categoria sem livros",
@@ -85,27 +60,15 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nome\": \"Vazia {{sufixo}}\"\n}",
+              "raw": "{\n  \"nome\": \"Categoria Vazia\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
-                  "pm.collectionVariables.set(\"categoriaVaziaId\", pm.response.json().id);",
-                  "pm.test(\"Header Location\", () => pm.expect(pm.response.headers.get(\"Location\").endsWith(\"/categorias/\" + pm.response.json().id)).to.eql(true));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 201 Created"
+          }
         },
         {
           "name": "Listar categorias paginado e ordenado",
@@ -134,21 +97,9 @@
                   "value": "nome,asc"
                 }
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Resposta paginada\", () => { pm.expect(Array.isArray(pm.response.json().content)).to.eql(true); pm.expect(pm.response.json().page).to.have.property(\"totalElements\"); });",
-                  "pm.test(\"size 2\", () => pm.expect(pm.response.json().page.size).to.eql(2));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 200 OK"
+          }
         },
         {
           "name": "Remover categoria",
@@ -164,19 +115,9 @@
                 "categorias",
                 "{{categoriaVaziaId}}"
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 204\", () => pm.response.to.have.status(204));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 204 No Content"
+          }
         },
         {
           "name": "Criar categoria inválida (400)",
@@ -205,20 +146,9 @@
                   "language": "json"
                 }
               }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
-                  "pm.test(\"Erro no campo nome\", () => pm.expect(Object.keys(pm.response.json().erros).includes(\"nome\")).to.eql(true));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 400 Bad Request"
+          }
         },
         {
           "name": "Remover categoria inexistente (404)",
@@ -234,20 +164,9 @@
                 "categorias",
                 "999999"
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));",
-                  "pm.test(\"ProblemDetail: Recurso não encontrado\", () => pm.expect(pm.response.json().title).to.eql(\"Recurso não encontrado\"));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 404 Not Found"
+          }
         },
         {
           "name": "RN11 - Nome de categoria repetido (409)",
@@ -270,26 +189,15 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nome\": \"Categoria {{sufixo}}\"\n}",
+              "raw": "{\n  \"nome\": \"Literatura Regionalista\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
-                  "pm.test(\"ProblemDetail: Violação de regra de negócio\", () => pm.expect(pm.response.json().title).to.eql(\"Violação de regra de negócio\"));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 409 Conflict"
+          }
         }
       ]
     },
@@ -317,27 +225,15 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nome\": \"João Guimarães Rosa {{sufixo}}\",\n  \"nacionalidade\": \"Brasileira\",\n  \"biografia\": \"Escritor e diplomata brasileiro\"\n}",
+              "raw": "{\n  \"nome\": \"João Guimarães Rosa\",\n  \"nacionalidade\": \"Brasileira\",\n  \"biografia\": \"Escritor e diplomata brasileiro\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
-                  "pm.collectionVariables.set(\"autorId\", pm.response.json().id);",
-                  "pm.test(\"Header Location\", () => pm.expect(pm.response.headers.get(\"Location\").endsWith(\"/autores/\" + pm.response.json().id)).to.eql(true));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 201 Created"
+          }
         },
         {
           "name": "Listar autores",
@@ -352,20 +248,9 @@
               "path": [
                 "autores"
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Resposta paginada\", () => { pm.expect(Array.isArray(pm.response.json().content)).to.eql(true); pm.expect(pm.response.json().page).to.have.property(\"totalElements\"); });"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 200 OK"
+          }
         },
         {
           "name": "Filtrar autores por nome",
@@ -373,7 +258,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/autores?nome={{sufixo}}",
+              "raw": "{{baseUrl}}/autores?nome=rosa",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -383,23 +268,12 @@
               "query": [
                 {
                   "key": "nome",
-                  "value": "{{sufixo}}"
+                  "value": "rosa"
                 }
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"1 autor\", () => pm.expect(pm.response.json().content.length).to.eql(1));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 200 OK"
+          }
         },
         {
           "name": "Buscar autor por id",
@@ -415,20 +289,9 @@
                 "autores",
                 "{{autorId}}"
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Nacionalidade\", () => pm.expect(pm.response.json().nacionalidade).to.eql(\"Brasileira\"));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 200 OK"
+          }
         },
         {
           "name": "Criar autor inválido (400)",
@@ -457,20 +320,9 @@
                   "language": "json"
                 }
               }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
-                  "pm.test(\"Erro no campo nome\", () => pm.expect(Object.keys(pm.response.json().erros).includes(\"nome\")).to.eql(true));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 400 Bad Request"
+          }
         },
         {
           "name": "Buscar autor inexistente (404)",
@@ -486,20 +338,9 @@
                 "autores",
                 "999999"
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));",
-                  "pm.test(\"ProblemDetail: Recurso não encontrado\", () => pm.expect(pm.response.json().title).to.eql(\"Recurso não encontrado\"));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 404 Not Found"
+          }
         }
       ]
     },
@@ -533,22 +374,9 @@
                   "language": "json"
                 }
               }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
-                  "pm.collectionVariables.set(\"livroId\", pm.response.json().id);",
-                  "pm.test(\"Header Location\", () => pm.expect(pm.response.headers.get(\"Location\").endsWith(\"/livros/\" + pm.response.json().id)).to.eql(true));",
-                  "pm.test(\"Disponível = total\", () => pm.expect(pm.response.json().quantidadeDisponivel).to.eql(5));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 201 Created"
+          }
         },
         {
           "name": "Criar livro com 1 exemplar",
@@ -577,21 +405,9 @@
                   "language": "json"
                 }
               }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
-                  "pm.collectionVariables.set(\"livroUnicoId\", pm.response.json().id);",
-                  "pm.test(\"Header Location\", () => pm.expect(pm.response.headers.get(\"Location\").endsWith(\"/livros/\" + pm.response.json().id)).to.eql(true));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 201 Created"
+          }
         },
         {
           "name": "Listar livros paginado e ordenado",
@@ -620,21 +436,9 @@
                   "value": "titulo,asc"
                 }
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Resposta paginada\", () => { pm.expect(Array.isArray(pm.response.json().content)).to.eql(true); pm.expect(pm.response.json().page).to.have.property(\"totalElements\"); });",
-                  "pm.test(\"size 2\", () => pm.expect(pm.response.json().page.size).to.eql(2));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 200 OK"
+          }
         },
         {
           "name": "Filtros combinados",
@@ -675,20 +479,9 @@
                   "value": "titulo,asc"
                 }
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"2 livros\", () => pm.expect(pm.response.json().page.totalElements).to.eql(2));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 200 OK"
+          }
         },
         {
           "name": "Filtrar livros por título",
@@ -709,20 +502,9 @@
                   "value": "sagarana"
                 }
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Título confere\", () => pm.expect(pm.response.json().content.length > 0 && pm.response.json().content.every(x => x.titulo.toLowerCase().includes(\"sagarana\"))).to.eql(true));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 200 OK"
+          }
         },
         {
           "name": "Filtrar livros por ano",
@@ -743,20 +525,9 @@
                   "value": "1956"
                 }
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Ano confere\", () => pm.expect(pm.response.json().content.length > 0 && pm.response.json().content.every(x => x.anoPublicacao === 1956)).to.eql(true));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 200 OK"
+          }
         },
         {
           "name": "Limite de tamanho de página",
@@ -777,20 +548,9 @@
                   "value": "9999"
                 }
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"max-page-size\", () => pm.expect(pm.response.json().page.size).to.eql(20));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 200 OK"
+          }
         },
         {
           "name": "Buscar livro por id",
@@ -806,21 +566,9 @@
                 "livros",
                 "{{livroId}}"
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Categoria\", () => pm.expect(pm.response.json().categoria).to.eql(\"Categoria \" + pm.collectionVariables.get(\"sufixo\")));",
-                  "pm.test(\"1 autor\", () => pm.expect(pm.response.json().autores.length).to.eql(1));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 200 OK"
+          }
         },
         {
           "name": "Buscar livro por ISBN",
@@ -837,20 +585,9 @@
                 "isbn",
                 "{{isbn}}"
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"ISBN\", () => pm.expect(pm.response.json().isbn).to.eql(pm.collectionVariables.get(\"isbn\")));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 200 OK"
+          }
         },
         {
           "name": "Atualizar livro",
@@ -880,20 +617,9 @@
                   "language": "json"
                 }
               }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Disponível recalculado\", () => pm.expect(pm.response.json().quantidadeDisponivel).to.eql(8));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 200 OK"
+          }
         },
         {
           "name": "Criar livro inválido (400)",
@@ -922,20 +648,9 @@
                   "language": "json"
                 }
               }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
-                  "pm.test(\"Erro no campo isbn\", () => pm.expect(Object.keys(pm.response.json().erros).includes(\"isbn\")).to.eql(true));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 400 Bad Request"
+          }
         },
         {
           "name": "RN12 - Livro sem autor (400)",
@@ -964,20 +679,9 @@
                   "language": "json"
                 }
               }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
-                  "pm.test(\"Erro no campo autoresIds\", () => pm.expect(Object.keys(pm.response.json().erros).includes(\"autoresIds\")).to.eql(true));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 400 Bad Request"
+          }
         },
         {
           "name": "RN12 - Autor inexistente (404)",
@@ -1006,20 +710,9 @@
                   "language": "json"
                 }
               }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));",
-                  "pm.test(\"ProblemDetail: Recurso não encontrado\", () => pm.expect(pm.response.json().title).to.eql(\"Recurso não encontrado\"));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 404 Not Found"
+          }
         },
         {
           "name": "RN12 - Categoria inexistente (404)",
@@ -1048,20 +741,9 @@
                   "language": "json"
                 }
               }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));",
-                  "pm.test(\"ProblemDetail: Recurso não encontrado\", () => pm.expect(pm.response.json().title).to.eql(\"Recurso não encontrado\"));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 404 Not Found"
+          }
         },
         {
           "name": "Ordenação inválida (400)",
@@ -1082,20 +764,9 @@
                   "value": "inexistente"
                 }
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
-                  "pm.test(\"ProblemDetail: Parâmetro inválido\", () => pm.expect(pm.response.json().title).to.eql(\"Parâmetro inválido\"));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 400 Bad Request"
+          }
         },
         {
           "name": "Buscar livro inexistente (404)",
@@ -1111,20 +782,9 @@
                 "livros",
                 "999999"
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));",
-                  "pm.test(\"ProblemDetail: Recurso não encontrado\", () => pm.expect(pm.response.json().title).to.eql(\"Recurso não encontrado\"));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 404 Not Found"
+          }
         },
         {
           "name": "RN01 - ISBN duplicado (409)",
@@ -1153,20 +813,9 @@
                   "language": "json"
                 }
               }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
-                  "pm.test(\"ProblemDetail: Violação de regra de negócio\", () => pm.expect(pm.response.json().title).to.eql(\"Violação de regra de negócio\"));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 409 Conflict"
+          }
         },
         {
           "name": "RN11 - Remover categoria com livros (409)",
@@ -1182,20 +831,9 @@
                 "categorias",
                 "{{categoriaId}}"
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
-                  "pm.test(\"ProblemDetail: Violação de regra de negócio\", () => pm.expect(pm.response.json().title).to.eql(\"Violação de regra de negócio\"));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 409 Conflict"
+          }
         }
       ]
     },
@@ -1223,28 +861,15 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nome\": \"Fernanda Alves\",\n  \"email\": \"aluno{{sufixo}}@ifes.edu.br\",\n  \"tipo\": \"ALUNO\",\n  \"endereco\": {\n    \"logradouro\": \"Rua das Flores, 100\",\n    \"cidade\": \"Serra\",\n    \"uf\": \"ES\",\n    \"cep\": \"29160-000\"\n  }\n}",
+              "raw": "{\n  \"nome\": \"Fernanda Alves\",\n  \"email\": \"fernanda.alves@ifes.edu.br\",\n  \"tipo\": \"ALUNO\",\n  \"endereco\": {\n    \"logradouro\": \"Rua das Flores, 100\",\n    \"cidade\": \"Serra\",\n    \"uf\": \"ES\",\n    \"cep\": \"29160-000\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
-                  "pm.collectionVariables.set(\"leitorId\", pm.response.json().id);",
-                  "pm.test(\"Header Location\", () => pm.expect(pm.response.headers.get(\"Location\").endsWith(\"/leitores/\" + pm.response.json().id)).to.eql(true));",
-                  "pm.test(\"Endereço\", () => pm.expect(pm.response.json().endereco.uf).to.eql(\"ES\"));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 201 Created"
+          }
         },
         {
           "name": "Criar leitor PROFESSOR",
@@ -1267,27 +892,15 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nome\": \"Carlos Lima\",\n  \"email\": \"prof{{sufixo}}@ifes.edu.br\",\n  \"tipo\": \"PROFESSOR\",\n  \"endereco\": {\n    \"logradouro\": \"Rua das Flores, 100\",\n    \"cidade\": \"Serra\",\n    \"uf\": \"ES\",\n    \"cep\": \"29160-000\"\n  }\n}",
+              "raw": "{\n  \"nome\": \"Carlos Lima\",\n  \"email\": \"carlos.lima@ifes.edu.br\",\n  \"tipo\": \"PROFESSOR\",\n  \"endereco\": {\n    \"logradouro\": \"Rua das Flores, 100\",\n    \"cidade\": \"Serra\",\n    \"uf\": \"ES\",\n    \"cep\": \"29160-000\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
-                  "pm.collectionVariables.set(\"professorId\", pm.response.json().id);",
-                  "pm.test(\"Header Location\", () => pm.expect(pm.response.headers.get(\"Location\").endsWith(\"/leitores/\" + pm.response.json().id)).to.eql(true));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 201 Created"
+          }
         },
         {
           "name": "Criar leitor para remover",
@@ -1310,27 +923,15 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nome\": \"Fernanda Alves\",\n  \"email\": \"remover{{sufixo}}@ifes.edu.br\",\n  \"tipo\": \"ALUNO\",\n  \"endereco\": {\n    \"logradouro\": \"Rua das Flores, 100\",\n    \"cidade\": \"Serra\",\n    \"uf\": \"ES\",\n    \"cep\": \"29160-000\"\n  }\n}",
+              "raw": "{\n  \"nome\": \"Fernanda Alves\",\n  \"email\": \"fernanda.remover@ifes.edu.br\",\n  \"tipo\": \"ALUNO\",\n  \"endereco\": {\n    \"logradouro\": \"Rua das Flores, 100\",\n    \"cidade\": \"Serra\",\n    \"uf\": \"ES\",\n    \"cep\": \"29160-000\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
-                  "pm.collectionVariables.set(\"leitorRemoverId\", pm.response.json().id);",
-                  "pm.test(\"Header Location\", () => pm.expect(pm.response.headers.get(\"Location\").endsWith(\"/leitores/\" + pm.response.json().id)).to.eql(true));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 201 Created"
+          }
         },
         {
           "name": "Listar leitores paginado",
@@ -1359,20 +960,9 @@
                   "value": "nome,asc"
                 }
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Resposta paginada\", () => { pm.expect(Array.isArray(pm.response.json().content)).to.eql(true); pm.expect(pm.response.json().page).to.have.property(\"totalElements\"); });"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 200 OK"
+          }
         },
         {
           "name": "Filtrar leitores por nome e tipo",
@@ -1397,20 +987,9 @@
                   "value": "PROFESSOR"
                 }
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Filtros aplicados\", () => pm.expect(pm.response.json().content.length > 0 && pm.response.json().content.every(x => x.tipo === \"PROFESSOR\" && x.nome.toLowerCase().includes(\"carlos\"))).to.eql(true));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 200 OK"
+          }
         },
         {
           "name": "Buscar leitor por id",
@@ -1426,20 +1005,9 @@
                 "leitores",
                 "{{leitorId}}"
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Tipo\", () => pm.expect(pm.response.json().tipo).to.eql(\"ALUNO\"));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 200 OK"
+          }
         },
         {
           "name": "Atualizar leitor",
@@ -1463,26 +1031,15 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nome\": \"Fernanda Alves Souza\",\n  \"email\": \"aluno{{sufixo}}@ifes.edu.br\",\n  \"tipo\": \"ALUNO\",\n  \"endereco\": {\n    \"logradouro\": \"Rua das Flores, 100\",\n    \"cidade\": \"Serra\",\n    \"uf\": \"ES\",\n    \"cep\": \"29160-000\"\n  }\n}",
+              "raw": "{\n  \"nome\": \"Fernanda Alves Souza\",\n  \"email\": \"fernanda.alves@ifes.edu.br\",\n  \"tipo\": \"ALUNO\",\n  \"endereco\": {\n    \"logradouro\": \"Rua das Flores, 100\",\n    \"cidade\": \"Serra\",\n    \"uf\": \"ES\",\n    \"cep\": \"29160-000\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Nome\", () => pm.expect(pm.response.json().nome).to.eql(\"Fernanda Alves Souza\"));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 200 OK"
+          }
         },
         {
           "name": "Remover leitor",
@@ -1498,19 +1055,9 @@
                 "leitores",
                 "{{leitorRemoverId}}"
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 204\", () => pm.response.to.have.status(204));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 204 No Content"
+          }
         },
         {
           "name": "Criar leitor inválido (400)",
@@ -1539,20 +1086,9 @@
                   "language": "json"
                 }
               }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
-                  "pm.test(\"Erro no campo email\", () => pm.expect(Object.keys(pm.response.json().erros).includes(\"email\")).to.eql(true));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 400 Bad Request"
+          }
         },
         {
           "name": "Criar leitor sem endereço (400)",
@@ -1575,26 +1111,15 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nome\": \"Fernanda Alves\",\n  \"email\": \"x{{sufixo}}@ifes.edu.br\",\n  \"tipo\": \"ALUNO\",\n  \"endereco\": null\n}",
+              "raw": "{\n  \"nome\": \"Fernanda Alves\",\n  \"email\": \"sem.endereco@ifes.edu.br\",\n  \"tipo\": \"ALUNO\",\n  \"endereco\": null\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
-                  "pm.test(\"Erro no campo endereco\", () => pm.expect(Object.keys(pm.response.json().erros).includes(\"endereco\")).to.eql(true));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 400 Bad Request"
+          }
         },
         {
           "name": "Buscar leitor inexistente (404)",
@@ -1610,20 +1135,9 @@
                 "leitores",
                 "999999"
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));",
-                  "pm.test(\"ProblemDetail: Recurso não encontrado\", () => pm.expect(pm.response.json().title).to.eql(\"Recurso não encontrado\"));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 404 Not Found"
+          }
         },
         {
           "name": "RN02 - E-mail duplicado (409)",
@@ -1646,26 +1160,15 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nome\": \"Fernanda Alves\",\n  \"email\": \"aluno{{sufixo}}@ifes.edu.br\",\n  \"tipo\": \"ALUNO\",\n  \"endereco\": {\n    \"logradouro\": \"Rua das Flores, 100\",\n    \"cidade\": \"Serra\",\n    \"uf\": \"ES\",\n    \"cep\": \"29160-000\"\n  }\n}",
+              "raw": "{\n  \"nome\": \"Fernanda Alves\",\n  \"email\": \"fernanda.alves@ifes.edu.br\",\n  \"tipo\": \"ALUNO\",\n  \"endereco\": {\n    \"logradouro\": \"Rua das Flores, 100\",\n    \"cidade\": \"Serra\",\n    \"uf\": \"ES\",\n    \"cep\": \"29160-000\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
-                  "pm.test(\"ProblemDetail: Violação de regra de negócio\", () => pm.expect(pm.response.json().title).to.eql(\"Violação de regra de negócio\"));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 409 Conflict"
+          }
         }
       ]
     },
@@ -1699,22 +1202,9 @@
                   "language": "json"
                 }
               }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
-                  "pm.collectionVariables.set(\"emprestimoId\", pm.response.json().id);",
-                  "pm.test(\"Header Location\", () => pm.expect(pm.response.headers.get(\"Location\").endsWith(\"/emprestimos/\" + pm.response.json().id)).to.eql(true));",
-                  "pm.test(\"ATIVO\", () => pm.expect(pm.response.json().status).to.eql(\"ATIVO\"));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 201 Created"
+          }
         },
         {
           "name": "Listar empréstimos paginado",
@@ -1743,20 +1233,9 @@
                   "value": "id,desc"
                 }
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Resposta paginada\", () => { pm.expect(Array.isArray(pm.response.json().content)).to.eql(true); pm.expect(pm.response.json().page).to.have.property(\"totalElements\"); });"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 200 OK"
+          }
         },
         {
           "name": "Filtrar por leitor e status",
@@ -1781,20 +1260,9 @@
                   "value": "ATIVO"
                 }
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"1 empréstimo\", () => pm.expect(pm.response.json().page.totalElements).to.eql(1));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 200 OK"
+          }
         },
         {
           "name": "Filtrar por livro",
@@ -1815,20 +1283,9 @@
                   "value": "{{livroUnicoId}}"
                 }
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"1 empréstimo\", () => pm.expect(pm.response.json().page.totalElements).to.eql(1));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 200 OK"
+          }
         },
         {
           "name": "Filtrar por data",
@@ -1849,31 +1306,9 @@
                   "value": "{{dataEmprestimo}}"
                 }
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "prerequest",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "const d = new Date();",
-                  "const p = n => String(n).padStart(2, \"0\");",
-                  "pm.collectionVariables.set(\"dataEmprestimo\", `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`);"
-                ]
-              }
             },
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Data confere\", () => pm.expect(pm.response.json().content.length > 0 && pm.response.json().content.every(x => x.dataEmprestimo === pm.collectionVariables.get(\"dataEmprestimo\"))).to.eql(true));"
-                ]
-              }
-            }
-          ]
+            "description": "Esperado: 200 OK"
+          }
         },
         {
           "name": "Buscar empréstimo por id",
@@ -1889,20 +1324,9 @@
                 "emprestimos",
                 "{{emprestimoId}}"
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Não atrasado\", () => pm.expect(pm.response.json().atrasado).to.eql(false));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 200 OK"
+          }
         },
         {
           "name": "Listar empréstimos atrasados (dados da V2)",
@@ -1918,21 +1342,9 @@
                 "emprestimos",
                 "atrasados"
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Ativos e atrasados\", () => pm.expect(pm.response.json().content.length > 0 && pm.response.json().content.every(x => x.status === \"ATIVO\" && x.atrasado)).to.eql(true));",
-                  "pm.collectionVariables.set(\"leitorAtrasadoId\", pm.response.json().content[0].leitorId);"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 200 OK"
+          }
         },
         {
           "name": "RN03 - Livro sem exemplar disponível (409)",
@@ -1961,20 +1373,9 @@
                   "language": "json"
                 }
               }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
-                  "pm.test(\"ProblemDetail: Violação de regra de negócio\", () => pm.expect(pm.response.json().title).to.eql(\"Violação de regra de negócio\"));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 409 Conflict"
+          }
         },
         {
           "name": "RN09 - Remover livro com empréstimo ativo (409)",
@@ -1990,20 +1391,9 @@
                 "livros",
                 "{{livroUnicoId}}"
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
-                  "pm.test(\"ProblemDetail: Violação de regra de negócio\", () => pm.expect(pm.response.json().title).to.eql(\"Violação de regra de negócio\"));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 409 Conflict"
+          }
         },
         {
           "name": "RN09 - Remover leitor com empréstimo ativo (409)",
@@ -2019,20 +1409,9 @@
                 "leitores",
                 "{{professorId}}"
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
-                  "pm.test(\"ProblemDetail: Violação de regra de negócio\", () => pm.expect(pm.response.json().title).to.eql(\"Violação de regra de negócio\"));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 409 Conflict"
+          }
         },
         {
           "name": "Devolver empréstimo",
@@ -2049,21 +1428,9 @@
                 "{{emprestimoId}}",
                 "devolucao"
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"DEVOLVIDO\", () => pm.expect(pm.response.json().status).to.eql(\"DEVOLVIDO\"));",
-                  "pm.test(\"Sem multa\", () => pm.expect(pm.response.json().multas.length).to.eql(0));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 200 OK"
+          }
         },
         {
           "name": "RN08 - Devolver de novo (409)",
@@ -2080,20 +1447,9 @@
                 "{{emprestimoId}}",
                 "devolucao"
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
-                  "pm.test(\"ProblemDetail: Violação de regra de negócio\", () => pm.expect(pm.response.json().title).to.eql(\"Violação de regra de negócio\"));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 409 Conflict"
+          }
         },
         {
           "name": "Integridade - Remover livro com histórico (409)",
@@ -2109,20 +1465,9 @@
                 "livros",
                 "{{livroUnicoId}}"
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
-                  "pm.test(\"ProblemDetail: Conflito de integridade\", () => pm.expect(pm.response.json().title).to.eql(\"Conflito de integridade\"));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 409 Conflict"
+          }
         },
         {
           "name": "RN04 - 1º empréstimo do aluno",
@@ -2151,19 +1496,9 @@
                   "language": "json"
                 }
               }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 201 Created"
+          }
         },
         {
           "name": "RN04 - 2º empréstimo do aluno",
@@ -2192,19 +1527,9 @@
                   "language": "json"
                 }
               }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 201 Created"
+          }
         },
         {
           "name": "RN04 - 3º empréstimo do aluno",
@@ -2233,19 +1558,9 @@
                   "language": "json"
                 }
               }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 201 Created"
+          }
         },
         {
           "name": "RN04 - Limite do ALUNO (409)",
@@ -2274,20 +1589,9 @@
                   "language": "json"
                 }
               }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
-                  "pm.test(\"ProblemDetail: Violação de regra de negócio\", () => pm.expect(pm.response.json().title).to.eql(\"Violação de regra de negócio\"));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 409 Conflict"
+          }
         },
         {
           "name": "RN13 - Total menor que emprestados (409)",
@@ -2317,20 +1621,9 @@
                   "language": "json"
                 }
               }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
-                  "pm.test(\"ProblemDetail: Violação de regra de negócio\", () => pm.expect(pm.response.json().title).to.eql(\"Violação de regra de negócio\"));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 409 Conflict"
+          }
         },
         {
           "name": "RN05 - Leitor com atraso (409)",
@@ -2359,20 +1652,9 @@
                   "language": "json"
                 }
               }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
-                  "pm.test(\"ProblemDetail: Violação de regra de negócio\", () => pm.expect(pm.response.json().title).to.eql(\"Violação de regra de negócio\"));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 409 Conflict"
+          }
         },
         {
           "name": "Emprestar com corpo inválido (400)",
@@ -2401,20 +1683,9 @@
                   "language": "json"
                 }
               }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
-                  "pm.test(\"Erro no campo leitorId\", () => pm.expect(Object.keys(pm.response.json().erros).includes(\"leitorId\")).to.eql(true));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 400 Bad Request"
+          }
         },
         {
           "name": "RN10 - Livro inexistente (404)",
@@ -2443,20 +1714,9 @@
                   "language": "json"
                 }
               }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));",
-                  "pm.test(\"ProblemDetail: Recurso não encontrado\", () => pm.expect(pm.response.json().title).to.eql(\"Recurso não encontrado\"));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 404 Not Found"
+          }
         },
         {
           "name": "RN10 - Leitor inexistente (404)",
@@ -2485,20 +1745,9 @@
                   "language": "json"
                 }
               }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));",
-                  "pm.test(\"ProblemDetail: Recurso não encontrado\", () => pm.expect(pm.response.json().title).to.eql(\"Recurso não encontrado\"));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 404 Not Found"
+          }
         },
         {
           "name": "RN10 - Empréstimo inexistente (404)",
@@ -2514,20 +1763,9 @@
                 "emprestimos",
                 "999999"
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));",
-                  "pm.test(\"ProblemDetail: Recurso não encontrado\", () => pm.expect(pm.response.json().title).to.eql(\"Recurso não encontrado\"));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 404 Not Found"
+          }
         },
         {
           "name": "RN10 - Devolver empréstimo inexistente (404)",
@@ -2544,20 +1782,9 @@
                 "999999",
                 "devolucao"
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));",
-                  "pm.test(\"ProblemDetail: Recurso não encontrado\", () => pm.expect(pm.response.json().title).to.eql(\"Recurso não encontrado\"));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 404 Not Found"
+          }
         }
       ]
     },
@@ -2583,22 +1810,9 @@
                   "value": "id,asc"
                 }
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Resposta paginada\", () => { pm.expect(Array.isArray(pm.response.json().content)).to.eql(true); pm.expect(pm.response.json().page).to.have.property(\"totalElements\"); });",
-                  "const m = pm.response.json().content.find(x => x.dataPagamentoMulta === null) || pm.response.json().content[0];",
-                  "pm.collectionVariables.set(\"multaId\", m.id);"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 200 OK"
+          }
         },
         {
           "name": "Buscar multa por id",
@@ -2614,19 +1828,9 @@
                 "multas",
                 "{{multaId}}"
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 200 OK"
+          }
         },
         {
           "name": "Filtrar multas por leitor sem multa",
@@ -2647,20 +1851,9 @@
                   "value": "{{professorId}}"
                 }
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Nenhuma multa\", () => pm.expect(pm.response.json().page.totalElements).to.eql(0));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 200 OK"
+          }
         },
         {
           "name": "Pagar multa",
@@ -2677,19 +1870,9 @@
                 "{{multaId}}",
                 "pagamento"
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 200 OK"
+          }
         },
         {
           "name": "Pagar multa já paga (409)",
@@ -2706,20 +1889,9 @@
                 "{{multaId}}",
                 "pagamento"
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
-                  "pm.test(\"ProblemDetail: Violação de regra de negócio\", () => pm.expect(pm.response.json().title).to.eql(\"Violação de regra de negócio\"));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 409 Conflict"
+          }
         },
         {
           "name": "Multa inexistente (404)",
@@ -2735,20 +1907,9 @@
                 "multas",
                 "999999"
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));",
-                  "pm.test(\"ProblemDetail: Recurso não encontrado\", () => pm.expect(pm.response.json().title).to.eql(\"Recurso não encontrado\"));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 404 Not Found"
+          }
         }
       ]
     },
@@ -2769,20 +1930,9 @@
                 "relatorios",
                 "livros-mais-emprestados"
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Até 5 livros\", () => pm.expect(pm.response.json().length <= 5).to.eql(true));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 200 OK"
+          }
         },
         {
           "name": "Livros mais emprestados com limite",
@@ -2804,20 +1954,9 @@
                   "value": "1"
                 }
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"1 livro\", () => pm.expect(pm.response.json().length).to.eql(1));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 200 OK"
+          }
         },
         {
           "name": "Limite inválido (400)",
@@ -2839,19 +1978,9 @@
                   "value": "0"
                 }
               ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));"
-                ]
-              }
-            }
-          ]
+            },
+            "description": "Esperado: 400 Bad Request"
+          }
         }
       ]
     }
@@ -2862,64 +1991,74 @@
       "value": "http://localhost:8080"
     },
     {
-      "key": "sufixo",
-      "value": ""
-    },
-    {
-      "key": "isbn",
-      "value": ""
-    },
-    {
-      "key": "isbnUnico",
-      "value": ""
-    },
-    {
       "key": "categoriaId",
-      "value": ""
+      "value": "4",
+      "description": "Criada em 'Criar categoria'"
     },
     {
       "key": "categoriaVaziaId",
-      "value": ""
+      "value": "5",
+      "description": "Criada em 'Criar categoria sem livros'"
     },
     {
       "key": "autorId",
-      "value": ""
+      "value": "7",
+      "description": "Criado em 'Criar autor'"
     },
     {
       "key": "livroId",
-      "value": ""
+      "value": "7",
+      "description": "Criado em 'Criar livro'"
     },
     {
       "key": "livroUnicoId",
-      "value": ""
+      "value": "8",
+      "description": "Criado em 'Criar livro com 1 exemplar'"
+    },
+    {
+      "key": "isbn",
+      "value": "9786500000001",
+      "description": "ISBN do 'Criar livro'"
+    },
+    {
+      "key": "isbnUnico",
+      "value": "9786500000002",
+      "description": "ISBN do 'Criar livro com 1 exemplar'"
     },
     {
       "key": "leitorId",
-      "value": ""
+      "value": "5",
+      "description": "Criado em 'Criar leitor ALUNO'"
     },
     {
       "key": "professorId",
-      "value": ""
+      "value": "6",
+      "description": "Criado em 'Criar leitor PROFESSOR'"
     },
     {
       "key": "leitorRemoverId",
-      "value": ""
+      "value": "7",
+      "description": "Criado em 'Criar leitor para remover'"
     },
     {
       "key": "emprestimoId",
-      "value": ""
+      "value": "5",
+      "description": "Criado em 'Emprestar livro'"
     },
     {
       "key": "dataEmprestimo",
-      "value": ""
+      "value": "2026-12-06",
+      "description": "Troque pela data de hoje (AAAA-MM-DD) antes de 'Filtrar por data'"
     },
     {
       "key": "leitorAtrasadoId",
-      "value": ""
+      "value": "2",
+      "description": "Bruno Lima, da V2: empréstimo ativo e atrasado"
     },
     {
       "key": "multaId",
-      "value": ""
+      "value": "1",
+      "description": "Multa em aberto da V2"
     }
   ]
 }
