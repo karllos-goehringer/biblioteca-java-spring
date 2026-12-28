@@ -6,8 +6,6 @@ import ifes.edu.br.miniprojeto1.repository.LeitorRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
-import java.util.Optional;
-
 @Component
 @RequiredArgsConstructor
 public class EmailUnicoRegra implements RegraCadastroLeitor {
@@ -15,11 +13,15 @@ public class EmailUnicoRegra implements RegraCadastroLeitor {
     private final LeitorRepository leitorRepository;
 
     @Override
-    public void validar(Long id, LeitorRequest request) {
-        boolean duplicado = Optional.ofNullable(id)
-                .map(leitorId -> leitorRepository.existePorEmailEIdDiferente(request.email(), leitorId))
-                .orElseGet(() -> leitorRepository.existePorEmail(request.email()));
-        if (duplicado) {
+    public void validarCadastro(LeitorRequest request) {
+        if (leitorRepository.existsByEmailIgnoreCase(request.email())) {
+            throw new EmailJaCadastradoException(request.email());
+        }
+    }
+
+    @Override
+    public void validarAtualizacao(Long id, LeitorRequest request) {
+        if (leitorRepository.existsByEmailIgnoreCaseAndIdNot(request.email(), id)) {
             throw new EmailJaCadastradoException(request.email());
         }
     }

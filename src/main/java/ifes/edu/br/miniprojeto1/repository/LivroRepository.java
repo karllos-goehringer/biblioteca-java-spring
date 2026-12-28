@@ -1,30 +1,26 @@
 package ifes.edu.br.miniprojeto1.repository;
 
 import ifes.edu.br.miniprojeto1.model.Livro;
-import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+
 import java.util.Optional;
 
-public interface LivroRepository {
+public interface LivroRepository extends JpaRepository<Livro, Long>, JpaSpecificationExecutor<Livro> {
 
-    List<Livro> buscarTodos();
+    @Override
+    @EntityGraph(attributePaths = "categoria")
+    Page<Livro> findAll(Specification<Livro> specification, Pageable pageable);
 
-    Optional<Livro> buscarPorId(Long id);
+    Optional<Livro> findByIsbn(String isbn);
 
-    Livro salvar(Livro livro);
+    boolean existsByIsbn(String isbn);
 
-    void removerPorId(Long id);
+    boolean existsByIsbnAndIdNot(String isbn, Long id);
 
-    boolean existePorId(Long id);
-
-    List<Livro> buscarPorAnoPublicacao(Integer ano);
-
-    List<Livro> buscarPorTitulo(String titulo);
-
-    List<Livro> buscarPorAutor(String autor);
-
-    Optional<Livro> buscarPorIsbn(String isbn);
-
-    boolean existePorIsbn(String isbn);
-
-    boolean existePorIsbnEIdDiferente(String isbn, Long id);
+    boolean existsByCategoriaId(Long categoriaId);
 }

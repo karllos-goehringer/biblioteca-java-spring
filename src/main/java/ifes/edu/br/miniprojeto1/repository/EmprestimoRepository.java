@@ -1,39 +1,43 @@
 package ifes.edu.br.miniprojeto1.repository;
 
+import ifes.edu.br.miniprojeto1.dto.LivroRanking;
 import ifes.edu.br.miniprojeto1.model.Emprestimo;
+import ifes.edu.br.miniprojeto1.model.StatusEmprestimo;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Optional;
 
-public interface EmprestimoRepository {
+public interface EmprestimoRepository extends JpaRepository<Emprestimo, Long>, JpaSpecificationExecutor<Emprestimo> {
 
-    List<Emprestimo> buscarTodos();
+    @Override
+    @EntityGraph(attributePaths = {"livro", "leitor"})
+    Page<Emprestimo> findAll(Specification<Emprestimo> specification, Pageable pageable);
 
-    Optional<Emprestimo> buscarPorId(Long id);
+    @EntityGraph(attributePaths = {"livro", "leitor"})
+    Page<Emprestimo> findByStatusAndDataPrevistaDevolucaoBefore(StatusEmprestimo status, LocalDate hoje, Pageable pageable);
 
-    Emprestimo salvar(Emprestimo emprestimo);
+    long countByLivroIdAndStatus(Long livroId, StatusEmprestimo status);
 
-    void removerPorId(Long id);
+    long countByLeitorIdAndStatus(Long leitorId, StatusEmprestimo status);
 
-    boolean existePorId(Long id);
+    boolean existsByLivroIdAndStatus(Long livroId, StatusEmprestimo status);
 
-    List<Emprestimo> buscarPorLivroId(Long livroId);
+    boolean existsByLeitorIdAndStatus(Long leitorId, StatusEmprestimo status);
 
-    List<Emprestimo> buscarPorLeitorId(Long leitorId);
+    boolean existsByLeitorIdAndStatusAndDataPrevistaDevolucaoBefore(Long leitorId, StatusEmprestimo status, LocalDate hoje);
 
-    List<Emprestimo> buscarPorDataEmprestimo(LocalDate dataEmprestimo);
-
-    long contarAtivosPorLivroId(Long livroId);
-
-    long contarAtivosPorLeitorId(Long leitorId);
-
-    boolean existeAtivoPorLivroId(Long livroId);
-
-    boolean existeAtivoPorLeitorId(Long leitorId);
-
-    boolean existeAtrasadoPorLeitorId(Long leitorId, LocalDate hoje);
-
-    List<Emprestimo> buscarPorAtivo(boolean ativo);
-
-    List<Emprestimo> buscarAtrasados(LocalDate hoje);
+    @Query("""
+            select new ifes.edu.br.miniprojeto1.dto.LivroRanking(l.id, l.titulo, count(e))
+            from Emprestimo e join e.livro l
+            group by l.id, l.titulo
+            order by count(e) desc, l.titulo asc
+            """)
+    List<LivroRanking> buscarMaisEmprestados(Pageable limite);
 }

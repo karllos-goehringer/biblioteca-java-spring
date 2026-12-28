@@ -1,14 +1,28 @@
 spring:
   application:
     name: mini-projeto-1
-  config:
-    # Le o .env da raiz do projeto como arquivo .properties (opcional: sem .env sobe normal)
-    import: optional:file:.env[.properties]
+  datasource:
+    url: jdbc:h2:file:./data/biblioteca
+    username: sa
+    password: ""
+  jpa:
+    open-in-view: false
+    show-sql: true
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_batch_fetch_size: 50
+  h2:
+    console:
+      enabled: true
+  data:
+    web:
+      pageable:
+        default-page-size: 10
+        max-page-size: 20
 
-# Regras da secao 5 (valores provisorios - conferir com o enunciado)
 biblioteca:
-  # CARGA_INICIAL=true popula a API com dados mock; qualquer outro valor (off, false) nao carrega
-  carga-inicial: ${CARGA_INICIAL:false}
   aluno:
     prazo-dias: 7
     limite-emprestimos: 3
@@ -17,3 +31,5 @@ biblioteca:
     prazo-dias: 14
     limite-emprestimos: 5
     multa-diaria: 0.50
+  relatorio:
+    limite-padrao: 5
